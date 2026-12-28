@@ -51,15 +51,24 @@
       osc.stop(t0 + duration + 0.01);
     }
 
+    function haptic(pattern) {
+      try {
+        if (global.navigator && typeof global.navigator.vibrate === 'function') {
+          global.navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
     return {
       setEnabled: function (val) { enabled = !!val; },
-      move: function () { tone(240, 0.065, 'triangle', 0.16); },
-      capture: function () { tone(190, 0.09, 'sawtooth', 0.15); tone(120, 0.07, 'triangle', 0.14, 0.02); },
-      castle: function () { tone(240, 0.055, 'triangle', 0.14, 0); tone(280, 0.055, 'triangle', 0.14, 0.08); },
-      check: function () { tone(560, 0.1, 'sine', 0.14, 0); tone(440, 0.12, 'sine', 0.12, 0.09); },
-      error: function () { tone(210, 0.12, 'sine', 0.12, 0); tone(165, 0.16, 'sine', 0.11, 0.11); },
-      brilliant: function () { tone(523, 0.11, 'sine', 0.14, 0); tone(659, 0.11, 'sine', 0.14, 0.08); tone(784, 0.14, 'sine', 0.14, 0.16); tone(1046, 0.24, 'triangle', 0.14, 0.24); },
-      gameOver: function () { tone(440, 0.12, 'triangle', 0.14, 0); tone(554, 0.12, 'triangle', 0.14, 0.11); tone(659, 0.22, 'triangle', 0.14, 0.22); }
+      tap: function () { haptic(10); },
+      move: function () { haptic(12); tone(240, 0.065, 'triangle', 0.16); },
+      capture: function () { haptic([14, 18, 14]); tone(190, 0.09, 'sawtooth', 0.15); tone(120, 0.07, 'triangle', 0.14, 0.02); },
+      castle: function () { haptic(14); tone(240, 0.055, 'triangle', 0.14, 0); tone(280, 0.055, 'triangle', 0.14, 0.08); },
+      check: function () { haptic([18, 28, 18]); tone(560, 0.1, 'sine', 0.14, 0); tone(440, 0.12, 'sine', 0.12, 0.09); },
+      error: function () { haptic([24, 30, 24]); tone(210, 0.12, 'sine', 0.12, 0); tone(165, 0.16, 'sine', 0.11, 0.11); },
+      brilliant: function () { haptic([12, 20, 12, 20, 22]); tone(523, 0.11, 'sine', 0.14, 0); tone(659, 0.11, 'sine', 0.14, 0.08); tone(784, 0.14, 'sine', 0.14, 0.16); tone(1046, 0.24, 'triangle', 0.14, 0.24); },
+      gameOver: function () { haptic([20, 35, 30]); tone(440, 0.12, 'triangle', 0.14, 0); tone(554, 0.12, 'triangle', 0.14, 0.11); tone(659, 0.22, 'triangle', 0.14, 0.22); }
     };
   })();
 
@@ -128,6 +137,10 @@
     selectedSquare: null,
     wasSelectedBeforeDrag: false,
     suppressNextClickOn: null,
+    suppressClickTimer: null,
+    touchDragSource: null,
+    touchTapStart: null,
+    mobileSheet: null, // null | 'left' | 'right'
     pendingPromotion: null,
     rightClickStartSq: null,
     rightMarkedSquares: {},
@@ -288,6 +301,25 @@
     dom.btnHudToggleCoords = document.getElementById('btnHudToggleCoords');
     dom.hudAnalysisEngineSelect = document.getElementById('hudAnalysisEngineSelect');
     dom.btnSuggestionsBiasBadge = document.getElementById('btnSuggestionsBiasBadge');
+
+    // Chrome Mobile Nativo (Barra inferior, faixa ao vivo acima do tabuleiro e sheets deslizantes)
+    dom.btnMobileMenuPill = document.getElementById('btnMobileMenuPill');
+    dom.mobileMenuPillText = document.getElementById('mobileMenuPillText');
+    dom.mobileSheetBackdrop = document.getElementById('mobileSheetBackdrop');
+    dom.mobileLeftSheetTitle = document.getElementById('mobileLeftSheetTitle');
+    dom.btnCloseMobileLeftSheet = document.getElementById('btnCloseMobileLeftSheet');
+    dom.mobileRightSheetTitle = document.getElementById('mobileRightSheetTitle');
+    dom.btnCloseMobileRightSheet = document.getElementById('btnCloseMobileRightSheet');
+    dom.mobileLiveBanner = document.getElementById('mobileLiveBanner');
+    dom.mobileLiveBadge = document.getElementById('mobileLiveBadge');
+    dom.mobileLiveTitle = document.getElementById('mobileLiveTitle');
+    dom.mobileLiveBestPill = document.getElementById('mobileLiveBestPill');
+    dom.mobileLiveMsg = document.getElementById('mobileLiveMsg');
+    dom.btnMobileLiveUndo = document.getElementById('btnMobileLiveUndo');
+    dom.btnMobileLiveCorrect = document.getElementById('btnMobileLiveCorrect');
+    dom.btnMobileOpenDetails = document.getElementById('btnMobileOpenDetails');
+    dom.btnMobileSheetDetails = document.getElementById('btnMobileSheetDetails');
+    dom.mobileBottomNav = document.getElementById('mobileBottomNav');
     dom.setupBotAvatar = document.getElementById('setupBotAvatar');
     dom.setupMatchupTitle = document.getElementById('setupMatchupTitle');
     dom.setupMatchupSub = document.getElementById('setupMatchupSub');
@@ -982,6 +1014,110 @@
     setLeftTab(state.activeLeftTab || 'openings');
   }
 
+  function isMobileViewport() {
+    return (global.innerWidth || 1200) <= 900;
+  }
+
+  function scrollChildInsideContainer(container, child) {
+    if (!container || !child) return;
+    var cRect = container.getBoundingClientRect();
+    var eRect = child.getBoundingClientRect();
+    if (cRect.height <= 0 || eRect.height <= 0) return;
+    if (eRect.top < cRect.top) {
+      container.scrollTop -= (cRect.top - eRect.top) + 6;
+    } else if (eRect.bottom > cRect.bottom) {
+      container.scrollTop += (eRect.bottom - cRect.bottom) + 6;
+    }
+  }
+
+  function syncMobileChrome() {
+    var tabLabels = {
+      openings: 'Aberturas',
+      course: state.course && state.course.view === 'puzzles' ? 'Puzzles' : 'Lições',
+      bots: 'IAs e Bots',
+      games: 'Histórico',
+      scan: 'Ler Print',
+      chat: 'Chat'
+    };
+    var activeTab = state.activeLeftTab || 'openings';
+    var pillLabel = tabLabels[activeTab] || 'Aberturas';
+    if (activeTab === 'openings' && state.selectedOpeningId && state.engine) {
+      var curOp = state.engine.getOpening(state.selectedOpeningId);
+      if (curOp) pillLabel = curOp.shortName;
+    } else if (activeTab === 'bots' && (state.mode === 'bot-w' || state.mode === 'bot-b')) {
+      var curBot = getSelectedBotProfile();
+      if (curBot) pillLabel = 'vs ' + curBot.shortName;
+    }
+    if (dom.mobileMenuPillText) dom.mobileMenuPillText.textContent = pillLabel;
+    if (dom.mobileLeftSheetTitle) dom.mobileLeftSheetTitle.textContent = tabLabels[activeTab] || 'Menu';
+    if (dom.mobileRightSheetTitle) {
+      dom.mobileRightSheetTitle.textContent = state.review && state.review.active
+        ? 'Revisão da Partida'
+        : (state.course && state.course.active ? 'Teoria da Lição' : 'Análise e Lances');
+    }
+    if (dom.mobileBottomNav) {
+      var bBtns = dom.mobileBottomNav.querySelectorAll('[data-mobile-tab]');
+      for (var bi = 0; bi < bBtns.length; bi++) {
+        var isAct = bBtns[bi].getAttribute('data-mobile-tab') === activeTab;
+        bBtns[bi].classList.toggle('is-active', isAct);
+        bBtns[bi].setAttribute('aria-current', isAct ? 'page' : 'false');
+      }
+    }
+  }
+
+  function openMobileSheet(which) {
+    if (!isMobileViewport()) return;
+    if (which !== 'left' && which !== 'right') {
+      closeMobileSheets();
+      return;
+    }
+    state.mobileSheet = which;
+    document.body.classList.toggle('mobile-sheet-left', which === 'left');
+    document.body.classList.toggle('mobile-sheet-right', which === 'right');
+    if (dom.mobileSheetBackdrop) dom.mobileSheetBackdrop.hidden = false;
+    syncMobileChrome();
+  }
+
+  function closeMobileSheets() {
+    var hadSheet = !!state.mobileSheet;
+    state.mobileSheet = null;
+    document.body.classList.remove('mobile-sheet-left', 'mobile-sheet-right');
+    if (dom.mobileSheetBackdrop) dom.mobileSheetBackdrop.hidden = true;
+    if (hadSheet && isMobileViewport()) {
+      resizeBoardSoon();
+    }
+  }
+
+  function syncMobileLiveBanner(opts) {
+    if (!dom.mobileLiveBanner) return;
+    opts = opts || {};
+    var status = opts.status || 'neutral';
+    dom.mobileLiveBanner.className = 'mobile-live-banner mobile-live-banner--' + status;
+    if (dom.mobileLiveBadge) dom.mobileLiveBadge.textContent = opts.badge || 'Estudo';
+    if (dom.mobileLiveTitle) dom.mobileLiveTitle.textContent = opts.title || '';
+    if (dom.mobileLiveMsg) dom.mobileLiveMsg.textContent = opts.message || '';
+
+    var showDev = !!(opts.showDeviationActions);
+    if (dom.btnMobileLiveUndo) dom.btnMobileLiveUndo.hidden = !showDev;
+    if (dom.btnMobileLiveCorrect) dom.btnMobileLiveCorrect.hidden = !showDev;
+
+    if (typeof opts.bestPillText === 'string' && dom.mobileLiveBestPill) {
+      dom.mobileLiveBestPill.textContent = opts.bestPillText;
+      dom.mobileLiveBestPill.hidden = !opts.bestPillText;
+    }
+  }
+
+  function updateMobileLiveBestPill(text) {
+    if (!dom.mobileLiveBestPill) return;
+    if (text) {
+      dom.mobileLiveBestPill.textContent = text;
+      dom.mobileLiveBestPill.hidden = false;
+    } else {
+      dom.mobileLiveBestPill.textContent = '';
+      dom.mobileLiveBestPill.hidden = true;
+    }
+  }
+
   function setLeftTab(tabName, opts) {
     opts = opts || {};
     clearTimeout(state.openingLockedTimer);
@@ -1099,6 +1235,7 @@
     }
 
     updateReviewAccuracyThermometer(state.review.active ? state.review.report : null);
+    syncMobileChrome();
     resizeBoardSoon();
   }
 
@@ -1202,6 +1339,7 @@
   // --- Fluxo dedicado: Tela de partida "Você × <IA>" com escolha de cor + modo de auxílio ---
   function openBotMatchSetup(botId) {
     closeMatchHud();
+    closeMobileSheets();
     var bot = null;
     var list = getAllBotProfiles();
     for (var i = 0; i < list.length; i++) {
@@ -1304,6 +1442,8 @@
     state.botFeedbackMode = modeChoice;
     state.botSetup.open = false;
     if (dom.botMatchSetupOverlay) dom.botMatchSetupOverlay.hidden = true;
+    closeMobileSheets();
+    syncMobileChrome();
 
     clearMoveBadgeOnBoard();
     state.customStartFen = null;
@@ -1962,9 +2102,12 @@
     if (state.arrows) state.arrows.clearUserArrows();
   }
 
-  function selectSquare(sq) {
+  function selectSquare(sq, fromUserTap) {
     clearLegalHighlights();
     state.selectedSquare = sq;
+    if (fromUserTap) {
+      SoundFX.tap();
+    }
 
     var originEl = dom.chessboard.querySelector('[data-square="' + sq + '"]');
     if (originEl) originEl.classList.add('sq-selected');
@@ -2357,15 +2500,15 @@
     var joinedRows = rowsHtml.join('');
     dom.moveHistory.innerHTML = joinedRows;
     var activeBtn = dom.moveHistory.querySelector('.move-cell.is-current');
-    if (activeBtn && activeBtn.scrollIntoView) {
-      activeBtn.scrollIntoView({ block: 'nearest' });
+    if (activeBtn) {
+      scrollChildInsideContainer(dom.moveHistory, activeBtn);
     }
     if (dom.reviewMovesList) {
       dom.reviewMovesList.innerHTML = joinedRows;
       if (state.review.active && state.review.subTab === 'moves') {
         var activeRevBtn = dom.reviewMovesList.querySelector('.move-cell.is-current');
-        if (activeRevBtn && activeRevBtn.scrollIntoView) {
-          activeRevBtn.scrollIntoView({ block: 'nearest' });
+        if (activeRevBtn) {
+          scrollChildInsideContainer(dom.reviewMovesList, activeRevBtn);
         }
       }
     }
@@ -2746,6 +2889,14 @@
       !!opts.expectedMove &&
       !state.playback.active;
     dom.coachActions.hidden = !showDeviationActions;
+
+    syncMobileLiveBanner({
+      status: status,
+      badge: opts.badge || 'Orientação',
+      title: opts.title || '',
+      message: opts.message || '',
+      showDeviationActions: showDeviationActions
+    });
   }
 
   // --- Painel de Melhores Lances + Setas SVG (modo Estudo normal e Partida vs IA) ---
@@ -2771,6 +2922,7 @@
       dom.suggestionsSourceTag.textContent = 'Nenhum';
       dom.suggestionsSourceTag.className = 'source-pill';
       renderRareMoveAdvanceWarning(null);
+      updateMobileLiveBestPill('');
       dom.suggestionsList.innerHTML = '<div class="suggestions-empty">Modo <strong>Nenhum</strong> ativo nesta partida: sem setas e sem classificação de lances.</div>';
       return;
     }
@@ -2785,6 +2937,7 @@
       dom.suggestionsSourceTag.textContent = 'Classificação do lance';
       dom.suggestionsSourceTag.className = 'source-pill source-pill--theory';
       renderRareMoveAdvanceWarning(null);
+      updateMobileLiveBestPill('');
       dom.suggestionsList.innerHTML = '<div class="suggestions-empty">Modo <strong>Classificação do lance</strong> ativo: faça sua jogada para ver o ícone redondo (melhor, ótimo, aceitável, brilhante ou erro) em cima da peça movida.</div>';
       return;
     }
@@ -2882,6 +3035,14 @@
         ? rec.suggestions[0].evalCp
         : state.engine.evaluateStatic(fen);
       updateEvalBar(evalCp);
+    }
+
+    var topMobileSugg = (rec.suggestions && rec.suggestions.length) ? rec.suggestions[0] : null;
+    if (topMobileSugg && (topMobileSugg.sanPT || topMobileSugg.san)) {
+      var pillPrefix = topMobileSugg.tier === 'book' ? 'Livro: ' : (topMobileSugg.tier === 'brilliant' ? 'Brilhante: ' : 'Melhor: ');
+      updateMobileLiveBestPill(pillPrefix + (topMobileSugg.sanPT || topMobileSugg.san));
+    } else {
+      updateMobileLiveBestPill('');
     }
 
     if (rec.gameOver) {
@@ -3855,19 +4016,36 @@
     cancelPendingAnalysis();
     clearRightMarks();
     state.wasSelectedBeforeDrag = state.selectedSquare === source;
-    selectSquare(source);
+    state.touchDragSource = source;
+    selectSquare(source, true);
     return true;
   }
 
-  function onDrop(source, target) {
-    state.suppressNextClickOn = source;
-    setTimeout(function () {
+  function armSuppressClick(sq, ms) {
+    state.suppressNextClickOn = sq;
+    clearTimeout(state.suppressClickTimer);
+    state.suppressClickTimer = setTimeout(function () {
       state.suppressNextClickOn = null;
-    }, 90);
+    }, ms || 480);
+  }
+
+  function onDrop(source, target) {
+    armSuppressClick(source, 480);
+    setTimeout(function () {
+      if (state.touchDragSource === source) state.touchDragSource = null;
+    }, 60);
 
     if (target === source || target === 'offboard') {
       if (state.wasSelectedBeforeDrag) {
         clearSelection();
+      } else {
+        // Garante que no toquezinho rápido no Android a peça continue selecionada mostrando todos os destinos legais!
+        state.selectedSquare = source;
+        setTimeout(function () {
+          if (state.selectedSquare === source) {
+            selectSquare(source, false);
+          }
+        }, 16);
       }
       if (!state.review.active && !state.learn.active) {
         scheduleAnalysisAndArrows(60);
@@ -3893,8 +4071,17 @@
 
   function onSnapEnd() {
     if (!state.pendingPromotion) {
+      var keepSelected = state.selectedSquare;
       state.board.position(state.game.fen(), false);
       refreshBoardSquareStates();
+      if (keepSelected) {
+        var keepPiece = state.game.get(keepSelected);
+        if (keepPiece && canUserMoveColor(keepPiece.color)) {
+          selectSquare(keepSelected, false);
+        } else {
+          clearSelection();
+        }
+      }
     }
   }
 
@@ -3962,7 +4149,7 @@
           selectSquare(lockedClickStep.from);
           return;
         }
-        selectSquare(sq);
+        selectSquare(sq, true);
         return;
       }
 
@@ -3975,10 +4162,10 @@
       if (lockedClickStep && sq !== lockedClickStep.from) {
         SoundFX.error();
         notifyLockedPieceHint(lockedClickStep);
-        selectSquare(lockedClickStep.from);
+        selectSquare(lockedClickStep.from, true);
         return;
       }
-      selectSquare(sq);
+      selectSquare(sq, true);
     }
   }
 
@@ -4204,6 +4391,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     cancelPendingAnalysis();
     stopPlayback(false);
@@ -4988,6 +5176,7 @@
       varBtns[vb].addEventListener('click', function () {
         var idx = parseInt(this.getAttribute('data-var-idx'), 10) || 0;
         selectOpeningVariation(idx);
+        closeMobileSheets();
       });
     }
 
@@ -5001,6 +5190,7 @@
         if (parts) {
           commitMove(parts, { animate: true });
         }
+        closeMobileSheets();
       });
     }
 
@@ -5008,20 +5198,24 @@
     for (var mb = 0; mb < modeBtns.length; mb++) {
       modeBtns[mb].addEventListener('click', function () {
         setOpeningPracticeMode(this.getAttribute('data-opening-practice-mode'));
+        closeMobileSheets();
       });
     }
 
     document.getElementById('btnStartLearnMode').addEventListener('click', function () {
       clearTimeout(state.openingLockedTimer);
+      closeMobileSheets();
       startLearnMode(op.id, state.selectedVariationIdx || 0, false);
     });
 
     document.getElementById('btnPlayOpeningVsBot').addEventListener('click', function () {
+      closeMobileSheets();
       startMatchVsBot(op.side, true);
     });
 
     document.getElementById('btnDemoPrimary').addEventListener('click', function () {
       clearTimeout(state.openingLockedTimer);
+      closeMobileSheets();
       if (state.playback.active && state.playback.openingId === op.id) {
         togglePausePlayback();
       } else {
@@ -5031,6 +5225,7 @@
 
     document.getElementById('btnClearOpening').addEventListener('click', function () {
       clearTimeout(state.openingLockedTimer);
+      closeMobileSheets();
       if (state.learn.active) exitLearnMode(false);
       stopPlayback(false);
       state.selectedOpeningId = null;
@@ -5099,6 +5294,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     cancelPendingAnalysis();
     stopPlayback(false);
@@ -5581,6 +5777,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     cancelPendingAnalysis();
     stopPlayback(false);
@@ -5666,6 +5863,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     stopPlayback(false);
     clearTimeout(state.botTimer);
@@ -5723,6 +5921,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     stopPlayback(false);
     clearTimeout(state.botTimer);
@@ -6131,8 +6330,8 @@
     if (dom.reviewSubPanelMoves) dom.reviewSubPanelMoves.hidden = next !== 'moves';
     if (next === 'moves' && dom.reviewMovesList) {
       var activeMv = dom.reviewMovesList.querySelector('.move-cell.is-current');
-      if (activeMv && activeMv.scrollIntoView) {
-        activeMv.scrollIntoView({ block: 'nearest' });
+      if (activeMv) {
+        scrollChildInsideContainer(dom.reviewMovesList, activeMv);
       }
     }
   }
@@ -6234,6 +6433,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     cancelPendingAnalysis();
     stopPlayback(false);
@@ -8609,6 +8809,14 @@
 
     var lv = found.level;
     var ls = found.lesson;
+    closeMobileSheets();
+    syncMobileLiveBanner({
+      status: 'theory',
+      badge: lv.eloRange + ' • ' + ls.category,
+      title: ls.title,
+      message: ls.goal || ls.summary || 'Encontre o lance correto no tabuleiro.',
+      bestPillText: ''
+    });
     state.course.active = true;
     state.course.levelId = lv.id;
     state.course.lessonId = ls.id;
@@ -9300,6 +9508,14 @@
     }
 
     state.puzzle.active = true;
+    closeMobileSheets();
+    syncMobileLiveBanner({
+      status: 'neutral',
+      badge: 'Puzzle • ~' + (pz.expectedElo || 900) + ' Elo',
+      title: pz.title || 'Desafio tático',
+      message: (pz.side === 'b' ? 'Pretas jogam: ' : 'Brancas jogam: ') + (pz.prompt || 'encontre a melhor continuação.'),
+      bestPillText: ''
+    });
     state.puzzle.currentId = pz.id;
     state.puzzle.activeLine = (pz.lineUci || []).slice();
     state.puzzle.stepIdx = 0;
@@ -10109,12 +10325,112 @@
       showMoveComparisonOnBoard(state.viewPly);
     });
 
-    // Clique nas casas do tabuleiro
+    // Clique nas casas do tabuleiro + toquezinho instantâneo (0ms delay) no mobile
+    dom.chessboard.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) {
+        state.touchTapStart = null;
+        return;
+      }
+      var t = e.touches[0];
+      var sqEl = e.target && e.target.closest ? e.target.closest('[data-square]') : null;
+      state.touchTapStart = {
+        x: t.clientX,
+        y: t.clientY,
+        time: Date.now(),
+        sq: sqEl ? sqEl.getAttribute('data-square') : null
+      };
+    }, { passive: true });
+
+    dom.chessboard.addEventListener('touchend', function (e) {
+      var st = state.touchTapStart;
+      state.touchTapStart = null;
+      if (!st || !e.changedTouches || !e.changedTouches.length) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - st.x;
+      var dy = t.clientY - st.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var dur = Date.now() - st.time;
+      if (dist > 18 || dur > 380) return;
+
+      var elAtPt = document.elementFromPoint(t.clientX, t.clientY);
+      var sqEl = (elAtPt && elAtPt.closest) ? elAtPt.closest('[data-square]') : null;
+      var sq = sqEl ? sqEl.getAttribute('data-square') : st.sq;
+      if (!sq) return;
+
+      // Se o chessboard.js já iniciou drag nessa casa, o onDrop cuida de manter a seleção;
+      // se foi toque em casa vazia, peça adversária (captura!) ou peça fora de drag, executa handleSquareClick na hora!
+      if (state.touchDragSource !== sq) {
+        armSuppressClick(sq, 520);
+        handleSquareClick(sq);
+      }
+    }, { passive: true });
+
     dom.chessboard.addEventListener('click', function (e) {
       if (e.button !== 0) return;
       var sqEl = e.target.closest('[data-square]');
       if (!sqEl) return;
       handleSquareClick(sqEl.getAttribute('data-square'));
+    });
+
+    // Navegação Mobile: Topbar pílula, Bottom Nav, Faixa ao Vivo e Sheets deslizantes
+    if (dom.btnMobileMenuPill) {
+      dom.btnMobileMenuPill.addEventListener('click', function () {
+        if (state.mobileSheet === 'left') closeMobileSheets();
+        else openMobileSheet('left');
+      });
+    }
+    if (dom.btnCloseMobileLeftSheet) {
+      dom.btnCloseMobileLeftSheet.addEventListener('click', closeMobileSheets);
+    }
+    if (dom.btnCloseMobileRightSheet) {
+      dom.btnCloseMobileRightSheet.addEventListener('click', closeMobileSheets);
+    }
+    if (dom.mobileSheetBackdrop) {
+      dom.mobileSheetBackdrop.addEventListener('click', closeMobileSheets);
+    }
+    if (dom.btnMobileOpenDetails) {
+      dom.btnMobileOpenDetails.addEventListener('click', function () {
+        if (state.mobileSheet === 'right') closeMobileSheets();
+        else openMobileSheet('right');
+      });
+    }
+    if (dom.btnMobileSheetDetails) {
+      dom.btnMobileSheetDetails.addEventListener('click', function () {
+        if (state.mobileSheet === 'right') closeMobileSheets();
+        else openMobileSheet('right');
+      });
+    }
+    if (dom.btnMobileLiveUndo) {
+      dom.btnMobileLiveUndo.addEventListener('click', function () {
+        if (dom.btnCoachUndo) dom.btnCoachUndo.click();
+      });
+    }
+    if (dom.btnMobileLiveCorrect) {
+      dom.btnMobileLiveCorrect.addEventListener('click', function () {
+        if (dom.btnCoachShowCorrect) dom.btnCoachShowCorrect.click();
+      });
+    }
+    if (dom.mobileBottomNav) {
+      dom.mobileBottomNav.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-mobile-tab]');
+        if (!btn) return;
+        var tab = btn.getAttribute('data-mobile-tab');
+        if (tab === 'chat' || tab === 'course' || tab === 'scan') {
+          closeMobileSheets();
+          setLeftTab(tab);
+          syncMobileChrome();
+          return;
+        }
+        if (state.activeLeftTab === tab && state.mobileSheet === 'left') {
+          closeMobileSheets();
+          return;
+        }
+        setLeftTab(tab);
+        openMobileSheet('left');
+      });
+    }
+    global.addEventListener('orientationchange', function () {
+      setTimeout(resizeBoardSoon, 160);
     });
 
     // Botão direito no tabuleiro
@@ -10286,6 +10602,7 @@
         if (!isNaN(ply)) {
           stopReviewAutoPlay();
           loadPositionAtPly(ply, true);
+          if (isMobileViewport()) closeMobileSheets();
         }
       });
     }
@@ -10349,13 +10666,17 @@
       var catChip = e.target.closest('[data-review-class]');
       if (catChip && !catChip.disabled) {
         openReviewCategory(catChip.getAttribute('data-review-class'));
+        if (isMobileViewport()) closeMobileSheets();
         return;
       }
 
       var catSeg = e.target.closest('[data-cat-idx]');
       if (catSeg) {
         var targetIdx = parseInt(catSeg.getAttribute('data-cat-idx'), 10);
-        if (!isNaN(targetIdx)) jumpToReviewCategoryIndex(targetIdx);
+        if (!isNaN(targetIdx)) {
+          jumpToReviewCategoryIndex(targetIdx);
+          if (isMobileViewport()) closeMobileSheets();
+        }
         return;
       }
 
@@ -10831,7 +11152,9 @@
     // Esc fecha o modal de Configurações, painel da partida, setup Eu x IA ou gaveta do Histórico
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if (dom.settingsModal && !dom.settingsModal.hidden) {
+        if (state.mobileSheet) {
+          closeMobileSheets();
+        } else if (dom.settingsModal && !dom.settingsModal.hidden) {
           closeSettingsModal();
         } else if (state.matchHudOpen) {
           closeMatchHud();
@@ -11180,6 +11503,7 @@
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     closeMatchHud();
+    closeMobileSheets();
     clearMoveBadgeOnBoard();
     cancelPendingAnalysis();
     stopPlayback(false);
@@ -12257,6 +12581,7 @@
     updateReviewAccuracyThermometer(null);
     syncArrowBiasUI(isPartialOpponentViewActive());
     syncMatchHudUI();
+    syncMobileChrome();
     updateAnalysisAndArrows();
 
     if (global.AppUpdater && typeof global.AppUpdater.init === 'function') {
@@ -12266,6 +12591,10 @@
 
   // Ponte para o botão Voltar nativo do Android (fecha modais/modos antes de sair do app)
   global.handleAndroidBackPress = function () {
+    if (state.mobileSheet) {
+      closeMobileSheets();
+      return true;
+    }
     if (dom.settingsModal && !dom.settingsModal.hidden) {
       closeSettingsModal();
       return true;
