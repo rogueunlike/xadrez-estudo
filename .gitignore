@@ -1,0 +1,16 @@
+# Arquivos gerados pelo build Android
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties
+android/.idea/
+*.iml
+
+# Chaves privadas de assinatura (nunca commitar)
+*.jks
+*.keystore
+keystore-out/
+
+# APKs compilados localmente
+*.apk

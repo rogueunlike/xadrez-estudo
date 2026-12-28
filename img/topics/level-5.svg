@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f192d"/><stop offset="100%" stop-color="#13141a"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#g5)"/>
+  <!-- Two-weaknesses dual pressure arcs -->
+  <path d="M160 120 Q92 98 62 46" fill="none" stroke="#a78bfa" stroke-width="3"/>
+  <path d="M160 120 Q228 98 258 46" fill="none" stroke="#20c9bd" stroke-width="3"/>
+  <circle cx="62" cy="46" r="11" fill="#a78bfa" opacity="0.35" stroke="#a78bfa" stroke-width="2"/>
+  <circle cx="258" cy="46" r="11" fill="#20c9bd" opacity="0.35" stroke="#20c9bd" stroke-width="2"/>
+  <!-- Strategic shield + bishop -->
+  <path d="M160 66 L192 80 V110 C192 132 178 148 160 156 C142 148 128 132 128 110 V80 Z" fill="rgba(167,139,250,0.18)" stroke="#c4b5fd" stroke-width="2.2"/>
+  <circle cx="160" cy="108" r="9" fill="#f5c542"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="kgBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b141b"/>
+      <stop offset="55%" stop-color="#470b10"/>
+      <stop offset="100%" stop-color="#19090b"/>
+    </linearGradient>
+    <linearGradient id="kgGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe580"/>
+      <stop offset="100%" stop-color="#d68c16"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#kgBg)"/>
+  <!-- Raios explosivos românticos do Gambito do Rei (2.f4!) -->
+  <g stroke="rgba(255,212,92,0.18)" stroke-width="10">
+    <line x1="160" y1="100" x2="20" y2="15"/>
+    <line x1="160" y1="100" x2="300" y2="15"/>
+    <line x1="160" y1="100" x2="0" y2="100"/>
+    <line x1="160" y1="100" x2="320" y2="100"/>
+    <line x1="160" y1="100" x2="20" y2="185"/>
+    <line x1="160" y1="100" x2="300" y2="185"/>
+  </g>
+  <!-- Espadas cruzadas atrás do Rei (ataque tático clássico!) -->
+  <g stroke="#f0d9a7" stroke-width="8" stroke-linecap="round">
+    <line x1="94" y1="158" x2="226" y2="42"/>
+    <line x1="226" y1="158" x2="94" y2="42"/>
+  </g>
+  <g stroke="#d68c16" stroke-width="6" stroke-linecap="round">
+    <line x1="98" y1="136" x2="120" y2="158"/>
+    <line x1="222" y1="136" x2="200" y2="158"/>
+  </g>
+  <!-- Rei Branco Dourado central -->
+  <g transform="translate(160,108)">
+    <rect x="-5" y="-66" width="10" height="26" rx="2.5" fill="url(#kgGold)" stroke="#38080c" stroke-width="2.2"/>
+    <rect x="-15" y="-56" width="30" height="9" rx="2.5" fill="url(#kgGold)" stroke="#38080c" stroke-width="2.2"/>
+    <path d="M-36,-24 C-24,-42 -6,-42 0,-30 C6,-42 24,-42 36,-24 C42,-12 34,10 24,22 L-24,22 C-34,10 -42,-12 -36,-24 Z" fill="#ffffff" stroke="#38080c" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="-32" y="22" width="64" height="12" rx="5" fill="url(#kgGold)" stroke="#38080c" stroke-width="2.5"/>
+    <rect x="-38" y="34" width="76" height="12" rx="5" fill="#ffffff" stroke="#38080c" stroke-width="2.8"/>
+  </g>
+</svg>

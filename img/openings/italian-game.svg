@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Bandeira da Itália (Verde / Branco / Vermelho) -->
+  <rect x="0" y="0" width="107" height="200" fill="#008c45"/>
+  <rect x="107" y="0" width="106" height="200" fill="#f5f7f6"/>
+  <rect x="213" y="0" width="107" height="200" fill="#cd212a"/>
+  <!-- Medalhão central com o Bispo Italiano Bc4 mirando f7 -->
+  <circle cx="160" cy="100" r="62" fill="#15181d" stroke="#d4a73d" stroke-width="4.5"/>
+  <!-- Raio diagonal c4 -> f7 -->
+  <line x1="126" y1="132" x2="196" y2="62" stroke="#f5c542" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="196" cy="62" r="7" fill="#cd212a" stroke="#f5c542" stroke-width="2.5"/>
+  <!-- Bispo Branco Bc4 -->
+  <g transform="translate(156,105)">
+    <circle cx="0" cy="-42" r="8" fill="#ffffff" stroke="#15181d" stroke-width="2.5"/>
+    <path d="M0,-34 C22,-20 25,4 15,21 L-15,21 C-25,4 -22,-20 0,-34 Z" fill="#ffffff" stroke="#15181d" stroke-width="3"/>
+    <line x1="-8" y1="-15" x2="10" y2="1" stroke="#008c45" stroke-width="4" stroke-linecap="round"/>
+    <rect x="-23" y="21" width="46" height="10" rx="4" fill="#f5c542" stroke="#15181d" stroke-width="2.5"/>
+    <rect x="-29" y="31" width="58" height="11" rx="5" fill="#ffffff" stroke="#15181d" stroke-width="2.5"/>
+  </g>
+</svg>

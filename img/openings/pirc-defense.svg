@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Bandeira da Eslovênia (terra do GM Vasja Pirc: Branco / Azul / Vermelho + Monte Triglav) -->
+  <rect x="0" y="0" width="320" height="67" fill="#f5f7fa"/>
+  <rect x="0" y="67" width="320" height="66" fill="#005da4"/>
+  <rect x="0" y="133" width="320" height="67" fill="#ed1c24"/>
+  <!-- Brasão Triglav (3 picos eslovenos) no canto superior esquerdo -->
+  <g transform="translate(56,52)">
+    <path d="M-24,-24 H24 V6 C24,22 10,30 0,34 C-10,30 -24,22 -24,6 Z" fill="#005da4" stroke="#ed1c24" stroke-width="3"/>
+    <polygon points="-18,16 -8,-2 -2,8 0,-10 2,8 8,-2 18,16" fill="#ffffff"/>
+    <circle cx="-7" cy="-14" r="2.2" fill="#ffd900"/>
+    <circle cx="7" cy="-14" r="2.2" fill="#ffd900"/>
+    <circle cx="0" cy="-18" r="2.2" fill="#ffd900"/>
+  </g>
+  <!-- Medalhão central com o Cavalo Preto Cf6 + Fianqueto g6 -->
+  <circle cx="160" cy="100" r="64" fill="#131924" stroke="#ffffff" stroke-width="4.5"/>
+  <circle cx="160" cy="100" r="57" fill="none" stroke="#0086e6" stroke-width="2.5"/>
+  <!-- Cavalo Preto Cf6 (base da Defesa Pirc) -->
+  <g transform="translate(162,102) scale(0.95)">
+    <path d="M-30,44 L30,44 L24,26 C14,6 18,-14 8,-30 C-2,-44 -20,-48 -32,-40 L-22,-54 L-38,-44 C-44,-32 -46,-16 -38,-4 C-26,4 -12,0 -6,8 C-18,20 -28,32 -30,44 Z" fill="#1b2230" stroke="#78c4ff" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="-22" cy="-24" r="3" fill="#ffd900"/>
+    <rect x="-34" y="42" width="68" height="11" rx="5" fill="#005da4" stroke="#ffffff" stroke-width="2.2"/>
+  </g>
+</svg>

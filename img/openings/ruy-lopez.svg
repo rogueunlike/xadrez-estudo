@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Bandeira da Espanha (Abertura Espanhola / Ruy Lopez) -->
+  <rect x="0" y="0" width="320" height="52" fill="#c60b1e"/>
+  <rect x="0" y="52" width="320" height="96" fill="#ffc400"/>
+  <rect x="0" y="148" width="320" height="52" fill="#c60b1e"/>
+  <!-- Sombra sutil nas divisórias -->
+  <rect x="0" y="50" width="320" height="3" fill="rgba(0,0,0,0.14)"/>
+  <rect x="0" y="147" width="320" height="3" fill="rgba(0,0,0,0.14)"/>
+  <!-- Medalhão central com o famoso Bispo Branco em b5 -->
+  <circle cx="160" cy="100" r="64" fill="#181312" stroke="#ffffff" stroke-width="4.5"/>
+  <circle cx="160" cy="100" r="56" fill="none" stroke="#ffc400" stroke-width="2.5"/>
+  <!-- Seta diagonal Bb5 -> c6 -->
+  <path d="M126,126 L194,74" stroke="#ffc400" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+  <!-- Bispo Branco Bb5 -->
+  <g transform="translate(160,104)">
+    <circle cx="0" cy="-42" r="8" fill="#ffffff" stroke="#181312" stroke-width="2.5"/>
+    <path d="M0,-34 C22,-20 26,4 16,22 L-16,22 C-26,4 -22,-20 0,-34 Z" fill="#ffffff" stroke="#181312" stroke-width="3"/>
+    <line x1="-8" y1="-15" x2="10" y2="2" stroke="#c60b1e" stroke-width="4" stroke-linecap="round"/>
+    <rect x="-24" y="22" width="48" height="10" rx="4" fill="#ffc400" stroke="#181312" stroke-width="2.5"/>
+    <rect x="-30" y="32" width="60" height="11" rx="5" fill="#ffffff" stroke="#181312" stroke-width="2.5"/>
+  </g>
+</svg>

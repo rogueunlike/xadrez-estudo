@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0e12" />
+  <title>Estudo de Xadrez — Aberturas, Revisão e Análise | miguelmendessi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/redesign.css" />
+</head>
+<body class="theme-green section-openings">
+  <!-- Barra Superior Unificada: Marca • Navegação Principal • Perfil • Controles -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__left">
+        <div class="brand">
+          <span class="brand__logo" aria-hidden="true">
+            <img src="img/chesspieces/wN.svg" alt="" class="brand__logo-img" />
+          </span>
+          <div class="brand__text">
+            <h1 class="brand__title">Estudo de Xadrez</h1>
+            <span class="brand__subtitle">Estúdio Pessoal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação Principal Integrada -->
+      <nav class="main-nav" role="tablist" aria-label="Navegação principal: Aberturas, Aprendizado, IAs, Histórico, Ler Print e Chat">
+        <div class="main-nav__inner">
+          <button id="tabBtnOpenings" type="button" class="main-nav__tab main-nav__tab--openings is-active" role="tab" aria-selected="true" data-left-tab="openings">
+            <span class="main-nav__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+            <span class="main-nav__text"><strong>Aberturas</strong></span>
+            <span id="openingsCount" class="main-nav__badge">16</span>
+          </button>
+
+          <button id="tabBtnCourse" type="button" class="main-nav__tab main-nav__tab--course" role="tab" aria-selected="false" data-left-tab="course">
+            <span class="main-nav__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+            <span class="main-nav__text"><strong>Aprendizado</strong></span>
+            <span id="courseNavProgress" class="main-nav__badge">0/72</span>
+          </button>
+
+          <button id="tabBtnBots" type="button" class="main-nav__tab main-nav__tab--bots" role="tab" aria-selected="false" data-left-tab="bots">
+            <span class="main-nav__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></span>
+            <span class="main-nav__text"><strong>IAs</strong></span>
+            <span id="gamesBotsBadge" class="main-nav__badge">12</span>
+          </button>
+
+          <button id="tabBtnGames" type="button" class="main-nav__tab main-nav__tab--games" role="tab" aria-selected="false" data-left-tab="games">
+            <span class="main-nav__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="main-nav__text"><strong>Histórico</strong></span>
+            <span id="gamesCountBadge" class="main-nav__badge">0</span>
+          </button>
+
+          <button id="tabBtnScan" type="button" class="main-nav__tab main-nav__tab--scan" role="tab" aria-selected="false" data-left-tab="scan">
+            <span class="main-nav__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></span>
+            <span class="main-nav__text"><strong>Ler Print</strong></span>
+          </button>
+
+          <button id="tabBtnChat" type="button" class="main-nav__tab main-nav__tab--chat" role="tab" aria-selected="false" data-left-tab="chat">
+            <span class="main-nav__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span class="main-nav__text"><strong>Chat</strong></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Perfil público Chess.com + Ações rápidas -->
+      <div class="topbar__right">
+        <div id="chesscomProfile" class="topbar__profile" aria-label="Perfil do Chess.com de miguelmendessi"></div>
+
+        <div class="topbar__actions">
+          <button id="btnToggleSound" class="icon-toggle icon-toggle--icononly is-active" type="button" title="Ativar ou silenciar sons dos lances" aria-label="Alternar sons">
+            <span id="topSoundIcon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+          </button>
+          <button id="btnOpenSettings" class="icon-toggle icon-toggle--settings icon-toggle--icononly" type="button" title="Configurações: aparência, setas, barra de avaliação e treino" aria-label="Abrir configurações">
+            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="appUpdateBanner" class="app-update-banner" hidden role="status" aria-live="polite">
+    <div class="app-update-banner__inner">
+      <div class="app-update-banner__info">
+        <strong id="appUpdateBannerTitle">Nova versão disponível</strong>
+        <span id="appUpdateBannerNotes">Toque em Atualizar para baixar e instalar mantendo seus dados salvos.</span>
+      </div>
+      <div class="app-update-banner__actions">
+        <button id="btnAppUpdateInstall" type="button" class="btn btn--primary btn--xs">Atualizar agora</button>
+        <button id="btnAppUpdateDismiss" type="button" class="btn btn--ghost btn--xs">Depois</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cdnErrorBanner" class="cdn-error-banner" hidden role="alert">
+    <strong>Não foi possível carregar as bibliotecas locais (chess.js / chessboard.js).</strong>
+    Verifique se a pasta <code>vendor/</code> está completa e recarregue a página.
+  </div>
+
+  <!-- Grade Principal Widescreen (adapta-se automaticamente ao modo selecionado no topo) -->
+  <main class="studio-layout">
+    <!-- Botão discreto na borda esquerda para reabrir o Histórico durante a Revisão em foco -->
+    <button id="btnToggleReviewHistory" type="button" class="review-history-edge-btn" hidden title="Abrir histórico de partidas" aria-label="Abrir histórico de partidas">
+      <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>Histórico</span>
+    </button>
+    <div id="reviewDrawerBackdrop" class="review-drawer-backdrop" hidden></div>
+
+    <!-- COLUNA ESQUERDA: Conteúdo focado no modo ativo -->
+    <aside class="panel panel--openings" aria-label="Menu do modo ativo">
+      <!-- ABA 1: 16 ABERTURAS DE CAMPEONATOS MUNDIAIS -->
+      <div id="tabPanelOpenings" class="left-tab-panel">
+        <div class="section-banner section-banner--openings">
+          <span class="section-banner__icon" aria-hidden="true"><svg class="ui-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+          <div>
+            <h2 class="section-banner__title">Biblioteca de Aberturas</h2>
+            <p class="section-banner__sub">16 linhas reais usadas em Campeonatos Mundiais</p>
+          </div>
+        </div>
+        <div class="openings-toolbar">
+          <div class="side-filter" role="tablist" aria-label="Filtrar aberturas por cor">
+            <button type="button" class="side-filter__btn is-active" data-filter="all">Todas</button>
+            <button type="button" class="side-filter__btn" data-filter="w">Brancas</button>
+            <button type="button" class="side-filter__btn" data-filter="b">Pretas</button>
+          </div>
+          <input
+            id="openingSearch"
+            type="search"
+            class="search-input"
+            placeholder="Buscar abertura, ECO ou GM..."
+            aria-label="Buscar abertura"
+          />
+        </div>
+
+        <div id="openingsList" class="openings-grid"></div>
+
+        <section id="activeOpeningBox" class="active-opening-box" aria-live="polite">
+          <div class="active-opening-box__empty">
+            <strong>Nenhuma abertura selecionada</strong>
+            <p>Escolha uma abertura acima para aprender no modo guiado, ver respostas do oponente ou jogar vs IA.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ABA 1.2: CURSO PROGRESSIVO "APRENDIZADO" (LIÇÕES E PUZZLES) -->
+      <div id="tabPanelCourse" class="left-tab-panel" hidden>
+        <div class="course-studio-switcher">
+          <button id="btnBackToLearningHub" type="button" class="btn btn--ghost btn--xs">← Abas</button>
+          <div class="course-mode-pills" role="group" aria-label="Alternar entre Lições e Puzzles">
+            <button id="btnCourseSwitchLessons" type="button" class="course-mode-pill is-active">Lições</button>
+            <button id="btnCourseSwitchPuzzles" type="button" class="course-mode-pill">Puzzles</button>
+          </div>
+        </div>
+
+        <div id="courseLessonsSidebarWrap" class="course-sidebar-wrap">
+          <div class="section-banner section-banner--course">
+            <span class="section-banner__icon" aria-hidden="true"><svg class="ui-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+            <div>
+              <h2 class="section-banner__title">Trilha de Lições</h2>
+              <p class="section-banner__sub">Evolua do 400 ao 1900+ Elo com teoria prática</p>
+            </div>
+          </div>
+          <div id="courseOverviewCard" class="course-overview-card"></div>
+          <div id="courseLevelsList" class="course-levels-list"></div>
+        </div>
+
+        <div id="coursePuzzlesSidebarWrap" class="course-sidebar-wrap" hidden>
+          <div class="section-banner section-banner--puzzles">
+            <span class="section-banner__icon" aria-hidden="true"><svg class="ui-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+            <div>
+              <h2 class="section-banner__title">Puzzles Realistas</h2>
+              <p class="section-banner__sub">Situações reais de jogo para blindagem mental</p>
+            </div>
+          </div>
+          <div id="puzzleLeftStats" class="puzzle-left-stats"></div>
+          <div class="puzzle-elo-filters" id="puzzleSideFilters" role="group" aria-label="Filtrar puzzles por faixa de Elo">
+            <button type="button" class="puzzle-filter-pill is-active" data-puzzle-elo="all">Todos</button>
+            <button type="button" class="puzzle-filter-pill" data-puzzle-elo="550-900">550–900</button>
+            <button type="button" class="puzzle-filter-pill" data-puzzle-elo="900-1300">900–1300</button>
+            <button type="button" class="puzzle-filter-pill" data-puzzle-elo="1300-1700">1300–1700</button>
+            <button type="button" class="puzzle-filter-pill" data-puzzle-elo="1700-2200">1700+</button>
+          </div>
+          <div id="puzzleSideList" class="puzzle-side-list"></div>
+        </div>
+      </div>
+
+      <!-- ABA 1.5: PERSONAGENS CLÁSSICOS, FIGURAS HISTÓRICAS E CAMPEÕES MUNDIAIS -->
+      <div id="tabPanelBots" class="left-tab-panel" hidden>
+        <div class="section-banner section-banner--bots">
+          <span class="section-banner__icon" aria-hidden="true"><svg class="ui-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></span>
+          <div>
+            <h2 class="section-banner__title">Arena contra IAs</h2>
+            <p class="section-banner__sub">Bots clássicos, figuras históricas e Campeões</p>
+          </div>
+        </div>
+        <div class="side-filter" role="tablist" aria-label="Filtrar IAs por categoria">
+          <button type="button" class="bot-filter-btn is-active" data-bot-filter="all">Todos (12)</button>
+          <button type="button" class="bot-filter-btn" data-bot-filter="elo">Bots</button>
+          <button type="button" class="bot-filter-btn" data-bot-filter="gm">Campeões</button>
+        </div>
+
+        <div id="selectedBotBanner" class="selected-bot-banner"></div>
+        <div id="botsList" class="bots-list"></div>
+      </div>
+
+      <!-- ABA 2: HISTÓRICO DE PARTIDAS DO CHESS.COM + IMPORTAR PGN -->
+      <div id="tabPanelGames" class="left-tab-panel" hidden>
+        <div class="section-banner section-banner--games">
+          <span class="section-banner__icon" aria-hidden="true"><svg class="ui-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+          <div class="section-banner__body">
+            <h2 class="section-banner__title">Histórico de Partidas</h2>
+            <p class="section-banner__sub">Sincronize seu Chess.com ou cole um PGN para revisar</p>
+          </div>
+          <button id="btnCloseReviewHistory" type="button" class="btn btn--ghost btn--xs review-drawer-close-btn" title="Recolher histórico e focar na revisão">← Recolher</button>
+        </div>
+        <div class="games-toolbar">
+          <button id="btnRefreshGames" type="button" class="btn btn--primary btn--sm">
+            <span class="refresh-icon" aria-hidden="true"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></span>
+            <span>Atualizar Chess.com</span>
+          </button>
+          <button id="btnTogglePgnImport" type="button" class="btn btn--secondary btn--sm">
+            <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Importar PGN</span>
+          </button>
+          <button id="btnCalcAllHistoryAcc" type="button" class="btn btn--ghost btn--xs btn--full games-calc-all-btn" title="Calcula e salva localmente a precisão estilo Chess.com (CAPS2) para partidas ainda não revisadas nos servidores do Chess.com">
+            <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span id="calcAllHistoryAccLabel">Calcular precisão (CAPS2) das não revisadas</span>
+          </button>
+        </div>
+
+        <div id="gamesSummaryStrip" class="games-summary-strip">
+          <span class="games-summary-text">Sincronize para carregar seu histórico e Elo do Chess.com.</span>
+        </div>
+
+        <div id="pgnImportBox" class="pgn-import-box" hidden>
+          <label class="pgn-import-label" for="pgnTextarea">Cole o PGN da partida para revisar:</label>
+          <textarea
+            id="pgnTextarea"
+            class="pgn-textarea"
+            rows="3"
+            placeholder="Cole aqui o PGN completo copiado do Chess.com..."
+          ></textarea>
+          <div class="pgn-import-row">
+            <label class="mini-select-label">
+              <span>Revisar como:</span>
+              <select id="pgnPerspectiveSelect">
+                <option value="auto">Auto (miguelmendessi)</option>
+                <option value="w">Brancas</option>
+                <option value="b">Pretas</option>
+              </select>
+            </label>
+          </div>
+          <div class="pgn-import-actions">
+            <button id="btnAnalyzePastedPgn" type="button" class="btn btn--primary btn--sm">Revisar PGN</button>
+            <button id="btnLoadSampleGame" type="button" class="btn btn--ghost btn--sm">Partida exemplo</button>
+          </div>
+        </div>
+
+        <div class="games-filter-row" role="group" aria-label="Filtrar partidas">
+          <button type="button" class="games-filter-btn is-active" data-game-filter="all">Todas</button>
+          <button type="button" class="games-filter-btn" data-game-filter="loss">Derrotas</button>
+          <button type="button" class="games-filter-btn" data-game-filter="win">Vitórias</button>
+          <button type="button" class="games-filter-btn" data-game-filter="rapid">Rápidas</button>
+          <button type="button" class="games-filter-btn" data-game-filter="blitz">Blitz</button>
+        </div>
+
+        <div id="chesscomGamesList" class="chesscom-games-list">
+          <div class="games-empty-state">
+            Carregando partidas recentes de <strong>miguelmendessi</strong>...
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: LER PRINT DE TABULEIRO (SEM PRECISAR DE PGN!) -->
+      <div id="tabPanelScan" class="left-tab-panel" hidden>
+        <div class="section-banner section-banner--scan">
+          <span class="section-banner__icon" aria-hidden="true"><svg class="ui-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></span>
+          <div>
+            <h2 class="section-banner__title">Ler Print do Tabuleiro</h2>
+            <p class="section-banner__sub">Cole com Ctrl+V para carregar e ver melhores lances</p>
+          </div>
+        </div>
+
+        <div class="scan-scroll-body">
+          <!-- Área de colar / arrastar / escolher imagem -->
+          <div id="scanDropZone" class="scan-dropzone" tabindex="0" role="button" aria-label="Colar print com Ctrl+V ou escolher imagem do tabuleiro">
+            <input id="scanFileInput" type="file" accept="image/*" hidden />
+            <span class="scan-dropzone__icon" aria-hidden="true"><svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+            <strong class="scan-dropzone__title">Cole o print aqui (Ctrl + V)</strong>
+            <span class="scan-dropzone__sub">Aceita print do Chess.com, Lichess ou recorte do tabuleiro — arraste ou clique abaixo</span>
+            <div class="scan-dropzone__btns">
+              <button id="btnScanPasteClipboard" type="button" class="btn btn--primary btn--xs">Colar print</button>
+              <button id="btnScanPickFile" type="button" class="btn btn--secondary btn--xs">Escolher arquivo</button>
+            </div>
+          </div>
+
+          <!-- Prévia do print com grade 8x8 interativa (arrastar / ajustar bordas) -->
+          <div id="scanPreviewWrap" class="scan-preview-wrap" hidden>
+            <div class="scan-preview__head">
+              <span id="scanStatusPill" class="scan-status-pill">Pronto</span>
+              <div class="scan-preview__head-btns">
+                <button id="btnScanRescan" type="button" class="btn btn--secondary btn--xs" title="Relê o tabuleiro usando o enquadramento atual">Reler</button>
+                <button id="btnScanNewImage" type="button" class="btn btn--ghost btn--xs" title="Colar ou enviar outro print">Trocar</button>
+              </div>
+            </div>
+            <div class="scan-canvas-stage" id="scanCanvasStage">
+              <canvas id="scanPreviewCanvas" class="scan-preview-canvas"></canvas>
+            </div>
+            <p class="scan-crop-hint">Arraste a moldura verde ou os cantos se precisar ajustar o recorte do tabuleiro.</p>
+          </div>
+
+          <!-- Cor que você está jogando + De quem é a vez -->
+          <div id="scanMetaBox" class="scan-meta-box" hidden>
+            <div class="scan-meta-row">
+              <span class="scan-meta-label">Você joga de:</span>
+              <div class="scan-seg-group" role="group" aria-label="Cor que você está jogando">
+                <button id="btnScanUserW" type="button" class="scan-seg-btn is-active" data-scan-user-color="w">Brancas</button>
+                <button id="btnScanUserB" type="button" class="scan-seg-btn" data-scan-user-color="b">Pretas</button>
+              </div>
+            </div>
+            <div class="scan-meta-row">
+              <span class="scan-meta-label">Vez de jogar:</span>
+              <div class="scan-seg-group" role="group" aria-label="De quem é a vez de jogar">
+                <button id="btnScanTurnW" type="button" class="scan-seg-btn is-active" data-scan-turn="w">Brancas</button>
+                <button id="btnScanTurnB" type="button" class="scan-seg-btn" data-scan-turn="b">Pretas</button>
+              </div>
+            </div>
+            <div class="scan-meta-row scan-meta-row--style">
+              <label class="scan-meta-label" for="scanSideStyleSelect">Arte das peças:</label>
+              <select id="scanSideStyleSelect" class="scan-style-select" aria-label="Estilo de arte das peças do Chess.com">
+                <option value="auto">Auto (38 estilos)</option>
+              </select>
+            </div>
+            <div id="scanSummaryText" class="scan-summary-text"></div>
+          </div>
+
+          <!-- Paleta rápida de ajuste manual de peças (1 clique no tabuleiro) -->
+          <div id="scanPaletteBox" class="scan-palette-box" hidden>
+            <div class="scan-palette__head">
+              <span class="scan-palette__title">Ajuste rápido no tabuleiro</span>
+              <button id="btnScanModePlay" type="button" class="btn btn--primary btn--xs is-active" data-scan-brush="play">Jogar lances</button>
+            </div>
+            <div class="scan-palette-grid" id="scanPaletteGrid">
+              <button type="button" class="scan-brush-btn" data-scan-brush="wK" title="Colocar Rei Branco"><img src="img/chesspieces/wK.svg" alt="Rei Branco" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="wQ" title="Colocar Dama Branca"><img src="img/chesspieces/wQ.svg" alt="Dama Branca" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="wR" title="Colocar Torre Branca"><img src="img/chesspieces/wR.svg" alt="Torre Branca" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="wB" title="Colocar Bispo Branco"><img src="img/chesspieces/wB.svg" alt="Bispo Branco" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="wN" title="Colocar Cavalo Branco"><img src="img/chesspieces/wN.svg" alt="Cavalo Branco" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="wP" title="Colocar Peão Branco"><img src="img/chesspieces/wP.svg" alt="Peão Branco" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="bK" title="Colocar Rei Preto"><img src="img/chesspieces/bK.svg" alt="Rei Preto" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="bQ" title="Colocar Dama Preta"><img src="img/chesspieces/bQ.svg" alt="Dama Preta" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="bR" title="Colocar Torre Preta"><img src="img/chesspieces/bR.svg" alt="Torre Preta" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="bB" title="Colocar Bispo Preto"><img src="img/chesspieces/bB.svg" alt="Bispo Preto" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="bN" title="Colocar Cavalo Preto"><img src="img/chesspieces/bN.svg" alt="Cavalo Preto" /></button>
+              <button type="button" class="scan-brush-btn" data-scan-brush="bP" title="Colocar Peão Preto"><img src="img/chesspieces/bP.svg" alt="Peão Preto" /></button>
+            </div>
+            <div class="scan-palette-footer">
+              <button id="btnScanBrushErase" type="button" class="btn btn--secondary btn--xs" data-scan-brush="erase">Apagar casa</button>
+              <button id="btnScanClearBoard" type="button" class="btn btn--ghost btn--xs">Limpar tudo</button>
+            </div>
+          </div>
+
+          <!-- Ações finais com a posição carregada -->
+          <div id="scanActionsBox" class="scan-actions-box" hidden>
+            <button id="btnScanPlayVsBot" type="button" class="btn btn--primary btn--sm btn--full">Jogar esta posição vs IA</button>
+            <button id="btnScanCopyFen" type="button" class="btn btn--secondary btn--xs btn--full">Copiar FEN da posição</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUNA CENTRAL: Tabuleiro Grande + Barra de Avaliação + Controlador Unificado -->
+    <section class="board-stage" aria-label="Tabuleiro de Xadrez">
+      <!-- Barra de progresso estilo Chessreps (visível no Modo Aprender) -->
+      <div id="learnProgressWrap" class="learn-progress-wrap" hidden>
+        <div class="learn-progress-meta">
+          <span id="learnProgressLabel">Passo 0 de 0</span>
+          <span id="learnProgressPct">0%</span>
+        </div>
+        <div class="learn-progress-track">
+          <div id="learnProgressFill" class="learn-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Barra do jogador superior -->
+      <div class="player-strip" id="topPlayerStrip">
+        <div class="player-strip__identity">
+          <span class="player-piece-dot player-piece-dot--black" id="topPlayerDot"></span>
+          <span class="player-strip__name" id="topPlayerName">Pretas</span>
+          <span class="turn-indicator" id="topTurnBadge" hidden>Sua vez</span>
+        </div>
+        <div class="captured-strip" id="topCaptured"></div>
+      </div>
+
+      <!-- Termômetro de Precisão ao Vivo (todos os tabuleiros) + Barra de Avaliação + Tabuleiro -->
+      <div class="board-with-eval" id="boardWithEval">
+        <!-- Termômetro vertical de Precisão dos dois lados (ao lado esquerdo do termômetro de avaliação) -->
+        <div id="reviewAccThermometer" class="acc-thermometer" aria-label="Precisão ao vivo dos dois lados">
+          <div class="acc-therm__cap acc-therm__cap--top is-idle" id="accThermTopCap" title="Precisão do jogador no topo">
+            <span class="acc-therm__dot acc-therm__dot--b" id="accThermTopDot"></span>
+            <strong class="acc-therm__num" id="accThermTopNum">—</strong>
+            <span class="acc-therm__lbl" id="accThermTopLbl">Pretas</span>
+          </div>
+          <div class="acc-therm__tube">
+            <div class="acc-therm__half acc-therm__half--top">
+              <div class="acc-therm__fill acc-therm__fill--top is-idle" id="accThermTopFill" style="height: 0%"></div>
+            </div>
+            <div class="acc-therm__mid" aria-hidden="true">PREC</div>
+            <div class="acc-therm__half acc-therm__half--bot">
+              <div class="acc-therm__fill acc-therm__fill--bot is-idle" id="accThermBotFill" style="height: 0%"></div>
+            </div>
+          </div>
+          <div class="acc-therm__cap acc-therm__cap--bot is-idle is-user" id="accThermBotCap" title="Sua precisão ao vivo">
+            <span class="acc-therm__lbl" id="accThermBotLbl">Você</span>
+            <strong class="acc-therm__num" id="accThermBotNum">—</strong>
+            <span class="acc-therm__dot acc-therm__dot--w" id="accThermBotDot"></span>
+          </div>
+        </div>
+
+        <div id="evalBar" class="eval-bar" aria-label="Barra de avaliação da posição">
+          <div id="evalBarWhiteFill" class="eval-bar__white" style="height: 50%"></div>
+          <span id="evalBarScore" class="eval-bar__score eval-bar__score--bottom">0.0</span>
+        </div>
+
+        <div class="board-frame" id="boardFrame">
+          <div id="chessboard" class="chessboard-mount"></div>
+
+          <svg
+            id="arrowOverlay"
+            class="arrow-overlay"
+            viewBox="0 0 800 800"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          ></svg>
+
+          <!-- Camada de ícone redondo de classificação em cima da peça movida -->
+          <div id="moveBadgeOverlay" class="move-badge-overlay" aria-hidden="true"></div>
+
+          <!-- Setup centralizado da partida Eu x IA (Escolha de cor + Modo de auxílio) -->
+          <div id="botMatchSetupOverlay" class="match-setup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="setupMatchupTitle">
+            <div class="match-setup-card">
+              <div class="match-setup-head">
+                <span id="setupBotAvatar" class="bot-avatar bot-avatar--lg">MC</span>
+                <div class="match-setup-head__info">
+                  <h3 id="setupMatchupTitle" class="match-setup-title">Você × Magnus Carlsen</h3>
+                  <p id="setupMatchupSub" class="match-setup-sub">GM • 2830 Elo</p>
+                </div>
+              </div>
+
+              <!-- Passo 1: Escolha de cor -->
+              <div id="setupStepColor" class="match-setup-step">
+                <p class="match-setup-question">Com qual cor você quer jogar?</p>
+                <div class="match-setup-color-grid">
+                  <button type="button" class="setup-choice-card" data-setup-color="w">
+                    <span class="setup-choice-card__icon" aria-hidden="true"><img class="setup-choice-piece-img" src="img/chesspieces/wK.svg" alt="" /></span>
+                    <strong>Brancas</strong>
+                    <small>Você começa jogando</small>
+                  </button>
+                  <button type="button" class="setup-choice-card" data-setup-color="b">
+                    <span class="setup-choice-card__icon" aria-hidden="true"><img class="setup-choice-piece-img" src="img/chesspieces/bK.svg" alt="" /></span>
+                    <strong>Pretas</strong>
+                    <small>IA começa jogando</small>
+                  </button>
+                  <button type="button" class="setup-choice-card" data-setup-color="random">
+                    <span class="setup-choice-card__icon" aria-hidden="true"><svg class="ui-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
+                    <strong>Aleatório</strong>
+                    <small>Sortear a cor</small>
+                  </button>
+                </div>
+                <div class="match-setup-footer">
+                  <button id="btnCancelBotSetup" type="button" class="btn btn--ghost btn--xs">Cancelar</button>
+                </div>
+              </div>
+
+              <!-- Passo 2: Modo de auxílio durante a partida contra a IA -->
+              <div id="setupStepFeedback" class="match-setup-step" hidden>
+                <div id="setupChosenColorPill" class="setup-color-pill">Você jogará de Brancas</div>
+                <p class="match-setup-question">Escolha o modo de feedback durante a partida:</p>
+                <div class="match-setup-feedback-list">
+                  <button type="button" class="setup-feedback-option" data-setup-feedback="arrows">
+                    <span class="setup-feedback-option__icon" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+                    <span class="setup-feedback-option__body">
+                      <strong>Setas</strong>
+                      <small>Mostrar setas sobre o tabuleiro enquanto joga contra a IA.</small>
+                    </span>
+                  </button>
+                  <button type="button" class="setup-feedback-option" data-setup-feedback="badge">
+                    <span class="setup-feedback-option__icon setup-feedback-option__icon--badge" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.2 14.2 15.5 9.8"/></svg></span>
+                    <span class="setup-feedback-option__body">
+                      <strong>Classificação do lance</strong>
+                      <small>Mostrar a classificação (melhor, ótimo, aceitável, brilhante, erro) só após o lance, com ícone redondo sobre a peça movida.</small>
+                    </span>
+                  </button>
+                  <button type="button" class="setup-feedback-option" data-setup-feedback="none">
+                    <span class="setup-feedback-option__icon" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></span>
+                    <span class="setup-feedback-option__body">
+                      <strong>Nenhum</strong>
+                      <small>Não mostrar setas nem classificação.</small>
+                    </span>
+                  </button>
+                </div>
+                <div class="match-setup-footer">
+                  <button id="btnBackBotSetup" type="button" class="btn btn--ghost btn--xs">← Voltar à cor</button>
+                  <button id="btnCancelBotSetup2" type="button" class="btn btn--ghost btn--xs">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel de Configurações da Partida (na mesma área do tabuleiro, borrando o fundo) -->
+          <div id="matchHudOverlay" class="match-hud-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="matchHudTitle">
+            <div class="match-hud-card">
+              <div class="match-hud-head">
+                <div class="match-hud-head__title">
+                  <span class="match-hud-head__icon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                  <div>
+                    <h3 id="matchHudTitle">Configurações da Partida</h3>
+                    <p id="matchHudSubtitle">Modo, adversário, setas e ritmo em um só lugar</p>
+                  </div>
+                </div>
+                <button id="btnCloseMatchHud" type="button" class="match-hud-close" title="Fechar (Esc)" aria-label="Fechar configurações da partida">
+                  <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+
+              <div class="match-hud-body">
+                <!-- Seção 1: Modo & Adversário -->
+                <div class="match-hud-section">
+                  <div class="match-hud-row">
+                    <span class="match-hud-lbl">Modo de jogo</span>
+                    <div class="mode-selector mode-selector--hud" role="group" aria-label="Modo de jogo">
+                      <button id="btnModeStudy" type="button" class="mode-btn is-active" data-mode="study" title="Mova livremente Brancas e Pretas">Estudo Livre</button>
+                      <button id="btnModeVsBot" type="button" class="mode-btn" data-mode="bot-auto" title="Jogar contra a IA (assume automaticamente a cor contrária da sua abertura)">Jogar vs IA</button>
+                    </div>
+                  </div>
+
+                  <div class="match-hud-row">
+                    <span class="match-hud-lbl">Sua cor</span>
+                    <div class="match-hud-seg" role="group" aria-label="Escolher sua cor">
+                      <button type="button" class="match-hud-seg__btn is-active" data-hud-color="w">Brancas</button>
+                      <button type="button" class="match-hud-seg__btn" data-hud-color="b">Pretas</button>
+                      <button type="button" class="match-hud-seg__btn" data-hud-color="random">Aleatório</button>
+                    </div>
+                  </div>
+
+                  <div class="match-hud-row match-hud-row--bot">
+                    <span class="match-hud-lbl">Adversário (IA)</span>
+                    <div class="match-hud-bot-controls">
+                      <select id="botQuickSelect" class="bot-quick-select bot-quick-select--hud" aria-label="Escolher Bot ou Campeão Mundial" title="Bot / IA adversária"></select>
+                      <button id="btnSwapBotSide" type="button" class="btn btn--secondary btn--xs" title="Trocar cores (Você ↔ IA)" hidden>⇄</button>
+                      <button id="btnReconfigBotBelow" type="button" class="btn btn--ghost btn--xs" title="Abrir assistente de nova partida contra esta IA">Assistente</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Seção 2: Auxílio & Setas -->
+                <div class="match-hud-section">
+                  <div class="match-hud-row">
+                    <span class="match-hud-lbl">Auxílio vs IA</span>
+                    <div class="match-hud-seg" role="group" aria-label="Modo de feedback contra a IA">
+                      <button type="button" class="match-hud-seg__btn is-active" data-hud-bot-fb="arrows">Setas</button>
+                      <button type="button" class="match-hud-seg__btn" data-hud-bot-fb="badge">Classificação</button>
+                      <button type="button" class="match-hud-seg__btn" data-hud-bot-fb="none">Nenhum</button>
+                    </div>
+                  </div>
+
+                  <div class="match-hud-row match-hud-row--stack">
+                    <div class="match-hud-row__inline" id="arrowBiasToggleBar" role="group" aria-label="Sentido das setas do adversário">
+                      <span class="match-hud-lbl">Setas do oponente</span>
+                      <div class="bias-seg">
+                        <button
+                          type="button"
+                          id="btnBiasImpartial"
+                          class="bias-seg__btn is-active"
+                          data-arrow-bias="impartial"
+                          aria-pressed="true"
+                          title="Imparcial: mostra sempre as melhores jogadas para os dois lados"
+                        >Imparcial</button>
+                        <button
+                          type="button"
+                          id="btnBiasPartial"
+                          class="bias-seg__btn"
+                          data-arrow-bias="partial"
+                          aria-pressed="false"
+                          title="Parcial: na vez do adversário, mostra lances possíveis/reais, imprecisos e ruins que ele pode fazer — e como punir"
+                        >Parcial</button>
+                      </div>
+                    </div>
+                    <span class="match-hud-hint" id="arrowBiasHint">Imparcial: melhores jogadas para os dois lados.</span>
+                  </div>
+
+                  <div class="match-hud-row">
+                    <label for="hudAnalysisEngineSelect" class="match-hud-lbl">Engine de análise</label>
+                    <select id="hudAnalysisEngineSelect" class="match-hud-select" aria-label="Escolher engine de análise de partidas e tabuleiro" title="Escolha qual engine usar na análise (pode trocar inclusive durante uma revisão)">
+                      <option value="stockfish-19-lite">Stockfish 19 Lite</option>
+                      <option value="stockfish-19">Stockfish 19</option>
+                      <option value="torch-4">Torch 4</option>
+                      <option value="torch-4-lite">Torch 4 Lite</option>
+                    </select>
+                  </div>
+
+                  <div class="match-hud-toggles" role="group" aria-label="Atalhos visuais e sonoros">
+                    <button id="btnHudToggleArrows" type="button" class="match-hud-toggle is-on" aria-pressed="true">
+                      <span class="match-hud-toggle__dot"></span>
+                      <span>Setas</span>
+                    </button>
+                    <button id="btnHudToggleEvalBar" type="button" class="match-hud-toggle is-on" aria-pressed="true">
+                      <span class="match-hud-toggle__dot"></span>
+                      <span>Avaliação</span>
+                    </button>
+                    <button id="btnHudToggleSound" type="button" class="match-hud-toggle is-on" aria-pressed="true">
+                      <span class="match-hud-toggle__dot"></span>
+                      <span>Sons</span>
+                    </button>
+                    <button id="btnHudToggleCoords" type="button" class="match-hud-toggle is-on" aria-pressed="true" title="Exibir coordenadas sutis (a1–h8) em todas as casas do tabuleiro">
+                      <span class="match-hud-toggle__dot"></span>
+                      <span>Casas</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Seção 3: Velocidade de Demo / Replay -->
+                <div class="match-hud-section match-hud-section--compact">
+                  <div class="match-hud-row">
+                    <span class="match-hud-lbl">Velocidade da demo</span>
+                    <div class="transport-speed-pills transport-speed-pills--hud" title="Velocidade da reprodução">
+                      <button type="button" class="t-speed-btn" data-tspeed="1200">0.5x</button>
+                      <button type="button" class="t-speed-btn is-active" data-tspeed="680">1x</button>
+                      <button type="button" class="t-speed-btn" data-tspeed="340">2x</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="match-hud-footer">
+                <button id="btnHudOpenAppearance" type="button" class="btn btn--ghost btn--xs">Aparência e Tabuleiro…</button>
+                <button id="btnHudDone" type="button" class="btn btn--primary btn--sm">Concluir</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal de Promoção de Peão -->
+          <div id="promotionModal" class="promotion-modal" hidden role="dialog" aria-modal="true" aria-label="Escolher peça para promoção">
+            <div class="promotion-dialog">
+              <h3 class="promotion-dialog__title">Promover peão para:</h3>
+              <div id="promotionChoices" class="promotion-choices"></div>
+              <button id="btnCancelPromotion" type="button" class="btn btn--ghost btn--sm">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra do jogador inferior -->
+      <div class="player-strip" id="bottomPlayerStrip">
+        <div class="player-strip__identity">
+          <span class="player-piece-dot player-piece-dot--white" id="bottomPlayerDot"></span>
+          <span class="player-strip__name" id="bottomPlayerName">Brancas (miguelmendessi)</span>
+          <span class="turn-indicator" id="bottomTurnBadge">Sua vez</span>
+        </div>
+        <div class="captured-strip" id="bottomCaptured"></div>
+      </div>
+
+      <!-- CONTROLADOR UNIFICADO DE DEMO, REPLAY E LANCES (sempre acessível abaixo do tabuleiro) -->
+      <div class="transport-deck" aria-label="Controlador de reprodução e lances">
+        <div class="transport-timeline-row">
+          <span id="transportContextTag" class="transport-context-tag">Posição inicial</span>
+          <input
+            id="transportScrubber"
+            class="transport-scrubber"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            aria-label="Linha do tempo dos lances"
+          />
+          <span id="transportCounter" class="transport-counter">0 / 0</span>
+        </div>
+
+        <div class="transport-buttons">
+          <button id="btnTransportStart" type="button" class="t-btn" title="Voltar do zero (início)">
+            <span aria-hidden="true"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="5" x2="5" y2="19"/><polygon points="19 5 9 12 19 19 19 5"/></svg></span><small>Do zero</small>
+          </button>
+          <button id="btnTransportPrev" type="button" class="t-btn" title="Voltar 1 lance (←)">
+            <span aria-hidden="true"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span><small>Voltar</small>
+          </button>
+          <button id="btnTransportPlayPause" type="button" class="t-btn t-btn--primary" title="Reproduzir ou pausar demo/revisão (Espaço)">
+            <span id="transportPlayIcon" aria-hidden="true"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span><small id="transportPlayLabel">Reproduzir</small>
+          </button>
+          <button id="btnTransportNext" type="button" class="t-btn" title="Avançar 1 lance na demo ou partida (→)">
+            <span aria-hidden="true"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><small>Avançar</small>
+          </button>
+          <button id="btnTransportEnd" type="button" class="t-btn" title="Ir ao final">
+            <span aria-hidden="true"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="19" y2="19"/><polygon points="5 5 15 12 5 19 5 5"/></svg></span><small>Final</small>
+          </button>
+        </div>
+
+        <div class="board-utility-row board-utility-row--clean">
+          <button id="btnMatchHudSummary" type="button" class="match-hud-summary-pill" title="Clique para configurar modo, IA, cor e setas da partida">
+            <span class="match-hud-summary-pill__dot" aria-hidden="true"></span>
+            <span id="matchHudSummaryText">Estudo Livre</span>
+          </button>
+          <div class="board-quick-tools">
+            <button id="btnUndo" type="button" class="btn btn--secondary btn--xs" title="Desfazer último lance">Desfazer</button>
+            <button id="btnRedo" type="button" class="btn btn--secondary btn--xs" title="Refazer lance desfeito" disabled>Refazer</button>
+            <button id="btnFlip" type="button" class="btn btn--secondary btn--xs" title="Inverter tabuleiro (F)">Virar</button>
+            <button id="btnReset" type="button" class="btn btn--secondary btn--xs" title="Zerar partida">Zerar</button>
+            <button id="btnOpenMatchHud" type="button" class="match-hud-gear-btn" title="Configurações da partida (modo, IA, cor, setas e velocidade)" aria-label="Configurações da partida" aria-expanded="false" aria-controls="matchHudOverlay">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra enxuta e intuitiva exibida abaixo do tabuleiro no modo Lições -->
+      <div id="courseBoardBar" class="course-board-bar" aria-label="Controles da lição">
+        <button id="btnCourseBoardHint" type="button" class="btn btn--gold btn--md"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg> Ver Dica no Tabuleiro</button>
+        <button id="btnCourseBoardReset" type="button" class="btn btn--secondary btn--md">Reiniciar Posição</button>
+        <button id="btnCourseBoardFlip" type="button" class="btn btn--secondary btn--md">Virar Tabuleiro</button>
+      </div>
+
+      <!-- Barra enxuta exibida abaixo do tabuleiro no modo Puzzles -->
+      <div id="puzzleBoardBar" class="puzzle-board-bar" aria-label="Controles do puzzle">
+        <button id="btnPuzzleBoardHint" type="button" class="btn btn--gold btn--md">Dica</button>
+        <button id="btnPuzzleBoardReset" type="button" class="btn btn--secondary btn--md">Reiniciar</button>
+        <button id="btnPuzzleBoardReveal" type="button" class="btn btn--secondary btn--md">Ver Solução</button>
+        <button id="btnPuzzleBoardNext" type="button" class="btn btn--primary btn--md">Próximo →</button>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: Coach / Chessreps Fixo no Topo + Abas Limpas (Análise | Revisão | Base Real) -->
+    <aside class="panel panel--analysis" aria-label="Orientação, Aprender, Revisão e Histórico">
+      <!-- TOPO FIXO: Modo Aprender Chessreps OU Cartão do Coach -->
+      <section id="chessrepsPanel" class="chessreps-panel" hidden aria-live="polite">
+        <div class="chessreps-head">
+          <div class="chessreps-head__title">
+            <span class="chessreps-head__badge" id="crModeBadge">Aprender</span>
+            <span id="crOpeningTitle">Defesa Caro-Kann</span>
+          </div>
+          <button id="btnExitLearnMode" type="button" class="btn btn--ghost btn--xs" title="Sair do modo guiado">Sair</button>
+        </div>
+
+        <select id="crVariationSelect" class="chessreps-var-select" aria-label="Escolher variação da abertura"></select>
+
+        <div class="chessreps-bubble-row">
+          <div class="chessreps-avatar" aria-hidden="true"><img src="img/chesspieces/wN.svg" alt="" class="chessreps-avatar__img" /></div>
+          <div id="crBubble" class="chessreps-bubble">
+            <p id="crBubbleText" class="chessreps-bubble__text"></p>
+            <p id="crBubbleCta" class="chessreps-bubble__cta"></p>
+            <p id="crBubbleSub" class="chessreps-bubble__sub" hidden></p>
+          </div>
+        </div>
+
+        <div class="chessreps-footer">
+          <div class="chessreps-mode-group">
+            <button id="btnCrOpenSettings" type="button" class="nav-btn" title="Configurações do curso e aparência"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+            <button id="btnCrToggleDrill" type="button" class="btn btn--secondary btn--xs">Praticar</button>
+            <button id="btnCrHint" type="button" class="btn btn--primary btn--xs">Dica</button>
+          </div>
+          <div class="chessreps-step-group">
+            <button id="btnCrNextVar" type="button" class="btn btn--primary btn--xs" hidden>Próxima variação →</button>
+            <button id="btnCrPrev" type="button" class="nav-btn" title="Passo anterior"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button id="btnCrNext" type="button" class="nav-btn" title="Avançar passo"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de status da partida ativa no modo IAs -->
+      <section id="botMatchStatusBar" class="bot-match-status-bar" aria-label="Status da partida contra IA">
+        <div class="bot-match-status-bar__left">
+          <span id="botMatchStatusAvatar" class="bot-avatar bot-avatar--sm">IA</span>
+          <div class="bot-match-status-bar__info">
+            <span id="botMatchStatusName" class="bot-match-status-bar__name">Pronto para enfrentar a IA</span>
+            <span id="botMatchStatusFeedback" class="bot-match-status-bar__pill">Auxílio: Setas</span>
+          </div>
+        </div>
+        <button id="btnReopenBotSetup" type="button" class="btn btn--primary btn--sm">Configurar partida</button>
+      </section>
+
+      <!-- Tela inicial focada da aba "Aprendizado" quando nenhuma lição foi aberta ainda -->
+      <section id="courseWelcomePanel" class="course-welcome-panel" hidden aria-live="polite">
+        <div class="course-welcome__visual">
+          <img src="img/topics/level-1.svg" alt="Trilha de Aprendizado de Xadrez" />
+        </div>
+        <div class="course-welcome__badge">Academia de Xadrez • 6 Níveis de Elo</div>
+        <h2 class="course-welcome__title">Evolua no xadrez com teoria direta ao ponto</h2>
+        <p class="course-welcome__desc">
+          Cada nível reúne os fundamentos exatos que separam cada faixa de Elo — do desenvolvimento básico até finais de Grande Mestre.
+        </p>
+
+        <div class="course-welcome__steps">
+          <div class="welcome-step-card">
+            <span class="welcome-step-card__num">1</span>
+            <div>
+              <strong>Entenda o conceito</strong>
+              <p>Explicação clara, sem enrolação, com o que fazer e qual erro evitar.</p>
+            </div>
+          </div>
+          <div class="welcome-step-card">
+            <span class="welcome-step-card__num">2</span>
+            <div>
+              <strong>Aplique no tabuleiro</strong>
+              <p>Resolva o desafio prático movendo as peças direto na posição real.</p>
+            </div>
+          </div>
+          <div class="welcome-step-card">
+            <span class="welcome-step-card__num">3</span>
+            <div>
+              <strong>Desbloqueie novos Elos</strong>
+              <p>Complete as 4 lições de cada nível para avançar até 1900+ Elo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-welcome__actions">
+          <button id="btnStartNextCourseLesson" type="button" class="btn btn--primary btn--lg btn--full">
+            Começar Próxima Lição
+          </button>
+          <button id="btnRefreshCourseWelcome" type="button" class="btn btn--secondary btn--md btn--full">
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+            Atualizar para Lições Diferentes
+          </button>
+        </div>
+      </section>
+
+      <!-- Painel da lição ativa do curso "Aprendizado" -->
+      <section id="courseLessonPanel" class="course-lesson-panel" hidden aria-live="polite">
+        <div class="course-lesson-head">
+          <div class="course-lesson-badges">
+            <span id="courseLessonLevelBadge" class="course-level-pill">Nível 1 • 400–700 Elo</span>
+            <span id="courseLessonConceptTag" class="course-concept-pill">Fundamento</span>
+          </div>
+          <button id="btnExitCourseLesson" type="button" class="btn btn--ghost btn--sm">Fechar lição</button>
+        </div>
+
+        <div id="courseLessonCover" class="course-lesson-cover" hidden>
+          <img id="courseLessonCoverImg" src="" alt="" />
+        </div>
+
+        <h2 id="courseLessonTitle" class="course-lesson-title">Lição</h2>
+
+        <div class="lesson-block lesson-block--idea">
+          <div class="lesson-block__label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg> Ideia Principal</div>
+          <p id="courseLessonSummary" class="course-lesson-summary"></p>
+        </div>
+
+        <div class="lesson-block lesson-block--points">
+          <div class="lesson-block__label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> 3 Regras de Ouro</div>
+          <ol id="courseLessonPoints" class="course-lesson-points"></ol>
+        </div>
+
+        <div id="courseLessonMistake" class="course-lesson-mistake"></div>
+
+        <div id="courseLessonChallengeBox" class="course-lesson-challenge">
+          <div class="course-lesson-challenge__label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> Sua Missão no Tabuleiro</div>
+          <p id="courseLessonPrompt" class="course-lesson-challenge__prompt"></p>
+          <p id="courseLessonFeedback" class="course-lesson-challenge__feedback" hidden></p>
+        </div>
+
+        <div class="course-lesson-footer">
+          <button id="btnCourseHint" type="button" class="btn btn--gold btn--md">Ver dica</button>
+          <button id="btnCourseReset" type="button" class="btn btn--secondary btn--md">Reiniciar</button>
+          <button id="btnCourseRefreshLessons" type="button" class="btn btn--secondary btn--md" title="Trocar por lições diferentes e inéditas neste nível">Novas lições</button>
+          <button id="btnCourseNext" type="button" class="btn btn--primary btn--md" hidden>Próxima lição →</button>
+        </div>
+      </section>
+
+      <!-- Painel do Puzzle Realista ativo (Blindagem Mental + Elo Esperado Realista) -->
+      <section id="puzzlePlayPanel" class="puzzle-play-panel" hidden aria-live="polite">
+        <div class="puzzle-panel-head">
+          <div class="puzzle-panel-badges">
+            <span id="puzzleExpectedEloBadge" class="puzzle-elo-pill">Elo Esperado: 1200</span>
+            <span id="puzzleCategoryBadge" class="course-concept-pill">Tática Real</span>
+          </div>
+          <button id="btnExitPuzzleMode" type="button" class="btn btn--ghost btn--sm">← Voltar às abas</button>
+        </div>
+
+        <div id="puzzleCover" class="course-lesson-cover" hidden>
+          <img id="puzzleCoverImg" src="" alt="" />
+        </div>
+
+        <div class="puzzle-title-block">
+          <span id="puzzleContext" class="puzzle-context-line">Abertura • Lance 8</span>
+          <h2 id="puzzleTitle" class="course-lesson-title">Puzzle Realista</h2>
+        </div>
+
+        <div class="puzzle-turn-row">
+          <span id="puzzleTurnPill" class="puzzle-turn-pill">Sua vez: Brancas</span>
+          <span id="puzzleStepCounter" class="puzzle-step-counter">Lance 1 de 2</span>
+        </div>
+
+        <div class="lesson-block lesson-block--idea">
+          <div class="lesson-block__label">Situação Real de Partida</div>
+          <p id="puzzlePrompt" class="course-lesson-summary"></p>
+        </div>
+
+        <div id="puzzleFeedbackBox" class="puzzle-feedback-box" hidden></div>
+
+        <div class="puzzle-elo-why">
+          <div class="puzzle-elo-why__label">Por que este Elo esperado?</div>
+          <p id="puzzleEloExplanation"></p>
+        </div>
+
+        <div id="puzzleShieldBox" class="puzzle-shield-box" hidden>
+          <div class="puzzle-shield-box__label">Blindagem Mental para Suas Partidas</div>
+          <p id="puzzleMentalShield" class="puzzle-shield-box__main"></p>
+          <p id="puzzleExplanation" class="puzzle-shield-box__detail"></p>
+        </div>
+
+        <div class="course-lesson-footer">
+          <button id="btnPuzzleHint" type="button" class="btn btn--gold btn--md">Dica</button>
+          <button id="btnPuzzleReset" type="button" class="btn btn--secondary btn--md">Reiniciar</button>
+          <button id="btnPuzzleReveal" type="button" class="btn btn--secondary btn--md">Ver solução</button>
+          <button id="btnPuzzleNext" type="button" class="btn btn--primary btn--md" hidden>Próximo puzzle →</button>
+        </div>
+      </section>
+
+      <section id="coachCard" class="coach-card coach-card--neutral" aria-live="polite">
+        <div class="coach-card__top">
+          <span id="coachBadge" class="coach-badge">Pronto para estudar</span>
+          <span id="detectedOpeningTag" class="detected-tag" hidden></span>
+        </div>
+        <h3 id="coachTitle" class="coach-card__title">Escolha uma abertura ou revise uma partida</h3>
+        <p id="coachMessage" class="coach-card__message">
+          Selecione uma abertura à esquerda para ver as melhores respostas com winrate, treinar contra a IA ou revisar partidas do Chess.com.
+        </p>
+        <button id="btnCoachRevealNote" type="button" class="btn btn--ghost btn--xs coach-reveal-btn" hidden>Ver explicação</button>
+        <div id="coachActions" class="coach-card__actions" hidden>
+          <button id="btnCoachUndo" type="button" class="btn btn--primary btn--xs">Desfazer e tentar novamente</button>
+          <button id="btnCoachShowCorrect" type="button" class="btn btn--secondary btn--xs">Ver lance correto</button>
+          <button id="btnCoachContinue" type="button" class="btn btn--ghost btn--xs">Continuar fora da teoria</button>
+        </div>
+        <div id="coachRetryBar" class="coach-card__actions" hidden>
+          <button id="btnCoachRetryMistake" type="button" class="btn btn--primary btn--xs">Tentar acertar este lance</button>
+          <button id="btnCoachShowCompare" type="button" class="btn btn--secondary btn--xs">Ver seta dourada vs erro</button>
+        </div>
+      </section>
+
+      <!-- Faixa resumo compacta: qual a melhor resposta do oponente contra sua abertura -->
+      <button id="matchupQuickStrip" type="button" class="matchup-quick-strip" hidden title="Clique para ver todas as respostas do oponente com winrate">
+        <span class="matchup-quick-strip__text" id="matchupQuickText"></span>
+        <span class="matchup-quick-strip__cta" id="matchupQuickCta">Ver todas →</span>
+      </button>
+
+      <!-- ABAS DA COLUNA DIREITA -->
+      <div class="right-tabs right-tabs--four" role="tablist" aria-label="Seções de análise">
+        <button id="rtabBtnAnalysis" type="button" class="right-tab is-active" role="tab" aria-selected="true" data-right-tab="analysis">
+          Lances
+        </button>
+        <button id="rtabBtnMatchups" type="button" class="right-tab" role="tab" aria-selected="false" data-right-tab="matchups">
+          Contra <span id="matchupsCountBadge" class="tab-mini-count" hidden>0</span>
+        </button>
+        <button id="rtabBtnReview" type="button" class="right-tab" role="tab" aria-selected="false" data-right-tab="review">
+          Revisão
+        </button>
+        <button id="rtabBtnBasis" type="button" class="right-tab" role="tab" aria-selected="false" data-right-tab="basis">
+          Base
+        </button>
+      </div>
+
+      <!-- CONTEÚDO ROLÁVEL DA ABA ATIVA NA COLUNA DIREITA -->
+      <div class="right-tab-scroll">
+        <!-- ABA DIREITA 1: Melhores Lances + Histórico -->
+        <div id="rtabPanelAnalysis" class="right-tab-panel">
+          <section class="suggestions-panel" id="suggestionsPanel">
+            <div class="panel__header panel__header--compact">
+              <h2 class="panel__title">Melhores Lances</h2>
+              <div class="suggestions-head-pills">
+                <button id="btnSuggestionsBiasBadge" type="button" class="bias-active-badge" hidden title="Modo Parcial ativo — clique para ajustar nas configurações da partida">Parcial</button>
+                <span id="suggestionsSourceTag" class="source-pill">Teoria / Motor</span>
+              </div>
+            </div>
+
+            <div class="arrow-legend" id="arrowLegendStandard" aria-label="Legenda das cores das setas">
+              <span class="legend-item" title="Lance de Livro — lance de abertura convencional (estilo Chess.com)">
+                <span class="legend-dot legend-dot--book"></span>
+                <span>Livro</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot legend-dot--best"></span>
+                <span>Melhor</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot legend-dot--good"></span>
+                <span>Ótima</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot legend-dot--acceptable"></span>
+                <span>Aceitável</span>
+              </span>
+              <span class="legend-item" title="Brilhante (!!) — sacrifício humano de peça estilo Chess.com">
+                <span class="legend-dot legend-dot--brilliant"></span>
+                <span>Brilhante !!</span>
+              </span>
+              <span class="legend-item" title="Grande Jogada (!) — único lance humano bom em posição crítica (estilo Chess.com)">
+                <span class="legend-dot legend-dot--great"></span>
+                <span>Grande !</span>
+              </span>
+              <span class="legend-item" title="Única saída possível — sem como escapar (ex.: sair de xeque)">
+                <span class="legend-dot legend-dot--forced"></span>
+                <span>Forçada</span>
+              </span>
+              <span class="legend-item" title="Jogada de Motor / Bot (praticamente impossível para humanos — nunca como prioridade #1)">
+                <span class="legend-dot legend-dot--bot"></span>
+                <span>Motor / Bot</span>
+              </span>
+              <span class="legend-item" id="legendMistakeItem" hidden>
+                <span class="legend-dot legend-dot--mistake"></span>
+                <span>Erro</span>
+              </span>
+            </div>
+
+            <div class="arrow-legend arrow-legend--partial" id="arrowLegendPartial" hidden aria-label="Legenda das setas parciais do adversário">
+              <span class="legend-item" title="Lance humano mais provável/real do adversário no seu Elo">
+                <span class="legend-dot legend-dot--opp-likely"></span>
+                <span>Possível / Real</span>
+              </span>
+              <span class="legend-item" title="Imprecisão tentadora que o adversário pode fazer">
+                <span class="legend-dot legend-dot--opp-inaccuracy"></span>
+                <span>Impreciso</span>
+              </span>
+              <span class="legend-item" title="Erro ruim que o adversário pode cometer — clique para testar a punição">
+                <span class="legend-dot legend-dot--opp-bad"></span>
+                <span>Ruim (Erro)</span>
+              </span>
+            </div>
+
+            <div id="rareMoveWarningBanner" class="rare-move-banner" hidden aria-live="polite"></div>
+
+            <div id="suggestionsList" class="suggestions-list"></div>
+          </section>
+
+          <section class="history-panel">
+            <div class="panel__header panel__header--compact">
+              <h2 class="panel__title">Histórico de Lances</h2>
+              <div class="history-tools">
+                <button id="btnReviewCurrentGame" type="button" class="btn btn--secondary btn--xs" title="Analisar a partida atual no tabuleiro">
+                  Revisar esta
+                </button>
+                <button id="btnCopyPgn" type="button" class="btn btn--ghost btn--xs" title="Copiar partida em formato PGN">
+                  Copiar PGN
+                </button>
+              </div>
+            </div>
+
+            <div id="moveHistory" class="move-history" role="region" aria-label="Lista de lances">
+              <div class="move-history__empty">Nenhum lance jogado ainda.</div>
+            </div>
+
+            <div class="history-counter-bar">
+              <span id="navCounter" class="nav-counter">Posição inicial</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- ABA DIREITA 1.5: Respostas do Oponente & Winrate (O que jogar contra / Como responder) -->
+        <div id="rtabPanelMatchups" class="right-tab-panel" hidden>
+          <div id="matchupsEmpty" class="games-empty-state">
+            <span>Selecione uma abertura à esquerda (ex.: <strong>Defesa Caro-Kann</strong>) para ver todas as respostas possíveis do adversário, qual tem melhor winrate contra você e como neutralizá-la.</span>
+          </div>
+          <section id="matchupsPanelContent" class="matchups-panel" hidden aria-label="Respostas do adversário e estatísticas de winrate"></section>
+        </div>
+
+        <!-- ABA DIREITA 2: Revisão Completa da Partida -->
+        <div id="rtabPanelReview" class="right-tab-panel" hidden>
+          <div id="reviewEmptyPlaceholder" class="games-empty-state games-empty-state--hero">
+            <span class="empty-hero-icon" aria-hidden="true"><svg class="ui-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <strong>Nenhuma partida em revisão ainda</strong>
+            <span>Escolha qualquer partida do seu <strong>Histórico</strong> à esquerda e clique em <strong>Revisar</strong>, ou cole um PGN para receber análise completa de erros, ponto de virada e dicas.</span>
+            <div class="review-pre-engine">
+              <label for="reviewPreEngineSelect" class="review-pre-engine__lbl">Engine de análise:</label>
+              <select id="reviewPreEngineSelect" class="review-engine-select" aria-label="Escolher engine antes de iniciar a revisão">
+                <option value="stockfish-19-lite">Stockfish 19 Lite (Rápida • Nuvem/Local)</option>
+                <option value="stockfish-19">Stockfish 19 (Profunda • Nuvem/Local)</option>
+                <option value="torch-4">Torch 4 (Dinâmica • Prof. 6 Local)</option>
+                <option value="torch-4-lite">Torch 4 Lite (Rápida • Prof. 4 Local)</option>
+              </select>
+            </div>
+          </div>
+
+          <section id="reviewPanel" class="review-panel" hidden aria-live="polite">
+            <div class="review-panel__head">
+              <div class="review-head-identity">
+                <span class="review-pill-title">Revisão da Partida</span>
+                <h2 id="reviewPlayersHeading" class="review-players-title">Partida</h2>
+              </div>
+              <div class="review-head-controls">
+                <div id="reviewAccuracyStrip" class="review-accuracy-strip"></div>
+                <div class="review-engine-picker">
+                  <label for="reviewEngineSelect" class="sr-only">Engine de análise</label>
+                  <select id="reviewEngineSelect" class="review-engine-select" aria-label="Escolher ou trocar a engine de análise" title="Trocar engine de análise (pode mudar inclusive durante a análise)">
+                    <option value="stockfish-19-lite">Engine: Stockfish 19 Lite</option>
+                    <option value="stockfish-19">Engine: Stockfish 19</option>
+                    <option value="torch-4">Engine: Torch 4</option>
+                    <option value="torch-4-lite">Engine: Torch 4 Lite</option>
+                  </select>
+                </div>
+                <div class="review-opening-compare">
+                  <label for="reviewOpeningSelect" class="sr-only">Comparar abertura</label>
+                  <select id="reviewOpeningSelect" aria-label="Escolher abertura de referência para a revisão" title="Comparar com abertura de referência">
+                    <option value="auto">Abertura: Automática</option>
+                  </select>
+                </div>
+                <button id="btnExitReview" type="button" class="btn btn--ghost btn--xs" title="Sair da revisão">Sair</button>
+              </div>
+            </div>
+
+            <div id="reviewProgressBox" class="review-progress-box" hidden>
+              <div class="review-progress-row">
+                <span id="reviewProgressText">Analisando partida...</span>
+                <button id="btnCancelReview" type="button" class="btn btn--ghost btn--xs">Cancelar</button>
+              </div>
+              <div class="progress-track">
+                <div id="reviewProgressFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="review-progress-sub">Você pode trocar a engine no seletor acima a qualquer momento durante a análise.</div>
+            </div>
+
+            <div id="reviewResults" class="review-results" hidden>
+              <div class="review-cockpit-grid">
+                <!-- COLUNA ESQUERDA DO COCKPIT: Área separada de Categorias + Foco/Timebar do Lance -->
+                <div class="review-col review-col--focus">
+                  <div id="reviewCategoriesBox" class="review-categories-box"></div>
+                  <div id="reviewFocusCard" class="review-focus-card"></div>
+                </div>
+
+                <!-- COLUNA DIREITA DO COCKPIT: Gráfico de Vantagem + Sub-abas Limpas (Zero Scroll) -->
+                <div class="review-col review-col--insights">
+                  <div class="review-block review-block--graph">
+                    <div class="review-block__label">
+                      <span>Gráfico de Vantagem (clique para saltar)</span>
+                      <span id="reviewEvalNowTag" class="mini-eval-tag">0.0</span>
+                    </div>
+                    <div id="evalGraphWrap" class="eval-graph-wrap"></div>
+                  </div>
+
+                  <div class="review-subtabs" role="tablist" aria-label="Seções do relatório">
+                    <button type="button" class="review-subtab is-active" data-review-subtab="summary" role="tab" aria-selected="true">Resumo</button>
+                    <button type="button" class="review-subtab" data-review-subtab="insights" role="tab" aria-selected="false">
+                      Mates &amp; Dicas <span id="reviewInsightsBadge" class="tab-mini-count" hidden>0</span>
+                    </button>
+                    <button type="button" class="review-subtab" data-review-subtab="moves" role="tab" aria-selected="false">Lances</button>
+                  </div>
+
+                  <div class="review-subtab-body">
+                    <div id="reviewSubPanelSummary" class="review-subpanel">
+                      <div id="reviewTurningPointBox" class="review-block"></div>
+                      <div id="reviewPhasesBox" class="review-block"></div>
+                    </div>
+
+                    <div id="reviewSubPanelInsights" class="review-subpanel" hidden>
+                      <div id="reviewBrilliantsBox" class="review-block" hidden></div>
+                      <div id="reviewMissedMatesBox" class="review-block"></div>
+                      <div id="reviewTipsBox" class="review-block"></div>
+                    </div>
+
+                    <div id="reviewSubPanelMoves" class="review-subpanel" hidden>
+                      <div id="reviewMovesList" class="move-history move-history--review" role="region" aria-label="Lances da partida revisada"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ABA DIREITA 3: Base Real de Estudo & Estatísticas Masters -->
+        <div id="rtabPanelBasis" class="right-tab-panel" hidden>
+          <div id="studyBasisEmpty" class="games-empty-state">
+            <span>Selecione uma das 16 aberturas à esquerda para ver estatísticas reais de bancos Masters, confrontos de Campeonatos Mundiais e planos de jogo.</span>
+          </div>
+          <section id="studyBasisCard" class="study-basis-card" hidden aria-label="Base real de estudo da abertura"></section>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- CENTRAL DE APRENDIZADO (Aparece PRIMEIRO ao clicar em Aprendizado: escolha entre Lições ou Puzzles Realistas!) -->
+  <section id="learningHubSection" class="learning-hub" hidden aria-label="Central de Aprendizado: Lições Progressivas e Puzzles Realistas"></section>
+
+  <!-- TELA PRÉ-TABULEIRO DE LER PRINT (Pergunta modo, cor, vez, IA, auxílio e setas ANTES de revelar o tabuleiro!) -->
+  <section id="scanSetupSection" class="scan-pre-section" hidden aria-label="Configurar posição do print antes de abrir o tabuleiro">
+    <div class="scan-pre-shell">
+      <!-- ETAPA 1: Colar / enviar o print (sem tabuleiro na tela ainda) -->
+      <div id="scanPreDropStage" class="scan-pre-drop-card">
+        <div class="scan-pre-drop-zone" id="scanPreDropZone" tabindex="0" role="button" aria-label="Colar print com Ctrl+V ou escolher imagem do tabuleiro">
+          <span class="scan-pre-drop-icon" aria-hidden="true">
+            <svg class="ui-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+          </span>
+          <span class="scan-pre-eyebrow">Leitor de Posição por Print</span>
+          <h2 class="scan-pre-title">Cole o print da sua partida com Ctrl + V</h2>
+          <p class="scan-pre-desc">
+            Aceita capturas do Chess.com, Lichess ou recorte do tabuleiro. Assim que colar, você escolhe se quer jogar contra uma IA ou no Modo de Estudo — e configura tudo antes de o tabuleiro abrir.
+          </p>
+          <div class="scan-pre-drop-actions">
+            <button id="btnScanPrePaste" type="button" class="btn btn--primary btn--md">Colar print da área de transferência</button>
+            <button id="btnScanPrePick" type="button" class="btn btn--secondary btn--md">Escolher arquivo</button>
+          </div>
+          <span class="scan-pre-tip">Dica: você também pode pressionar Ctrl + V em qualquer aba do site para abrir esta tela automaticamente.</span>
+        </div>
+      </div>
+
+      <!-- ETAPA 2: Configurador completo ANTES de exibir o tabuleiro (zero spoilers!) -->
+      <div id="scanPreConfigStage" class="scan-pre-config-card" hidden>
+        <div class="scan-pre-config-head">
+          <div>
+            <span id="scanPreStatusPill" class="scan-pre-eyebrow">Print lido com sucesso</span>
+            <h2 class="scan-pre-config-title">Configure a partida antes de abrir o tabuleiro</h2>
+            <p id="scanPreConfigSub" class="scan-pre-config-sub">Escolha entre Modo de Estudo ou jogar contra uma IA, confirme sua cor, a vez e as opções de auxílio.</p>
+          </div>
+          <button id="btnScanPreChange" type="button" class="btn btn--ghost btn--sm">Trocar print</button>
+        </div>
+
+        <div class="scan-pre-grid">
+          <!-- Coluna Esquerda: Prévia do print + ajuste de recorte 8x8 -->
+          <div class="scan-pre-preview-col">
+            <div class="scan-pre-preview-box">
+              <div class="scan-pre-preview-head">
+                <span class="scan-pre-preview-lbl">Prévia do print</span>
+                <button id="btnScanPreRescan" type="button" class="btn btn--secondary btn--xs" title="Relê o tabuleiro usando a moldura verde ajustada">Reler recorte</button>
+              </div>
+              <div class="scan-pre-canvas-wrap">
+                <canvas id="scanPreCanvas" class="scan-preview-canvas"></canvas>
+              </div>
+              <div class="scan-pre-style-row">
+                <label class="scan-pre-style-lbl" for="scanPreStyleSelect">Estilo das peças (Chess.com)</label>
+                <select id="scanPreStyleSelect" class="scan-style-select" aria-label="Estilo de arte das peças detectado no print">
+                  <option value="auto">Automático (38 estilos)</option>
+                </select>
+              </div>
+              <p class="scan-crop-hint">Se a grade verde não estiver alinhada às bordas do tabuleiro, arraste os cantos e clique em "Reler recorte".</p>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Modo + Cor + Vez + IA + Auxílio + Setas/HUD -->
+          <div class="scan-pre-options-col">
+            <!-- 1. Modo principal -->
+            <div class="scan-pre-block">
+              <span class="scan-pre-block__lbl">1. Como você quer usar esta posição?</span>
+              <div class="scan-pre-mode-grid" role="radiogroup" aria-label="Modo para a posição do print">
+                <button id="btnScanPreModeStudy" type="button" class="scan-pre-mode-card is-selected" data-pre-mode="study" aria-pressed="true">
+                  <span class="scan-pre-mode-card__icon scan-pre-mode-card__icon--study" aria-hidden="true">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  </span>
+                  <div class="scan-pre-mode-card__body">
+                    <strong>Modo de Estudo</strong>
+                    <small>Explorar lances, setas e barra de avaliação livremente.</small>
+                  </div>
+                </button>
+                <button id="btnScanPreModeBot" type="button" class="scan-pre-mode-card" data-pre-mode="bot" aria-pressed="false">
+                  <span class="scan-pre-mode-card__icon scan-pre-mode-card__icon--bot" aria-hidden="true">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                  </span>
+                  <div class="scan-pre-mode-card__body">
+                    <strong>Jogar contra uma IA</strong>
+                    <small>Enfrentar um Bot ou Campeão Mundial até o fim.</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Posição: sua cor e de quem é a vez -->
+            <div class="scan-pre-block">
+              <span class="scan-pre-block__lbl">2. Cor e vez de jogar</span>
+              <div class="scan-pre-pair-row">
+                <div class="scan-pre-field">
+                  <span class="scan-pre-field__lbl">Você joga de</span>
+                  <div class="match-hud-seg" role="group" aria-label="Cor que você joga">
+                    <button id="btnScanPreColorW" type="button" class="match-hud-seg__btn is-active" data-pre-user-color="w">Brancas</button>
+                    <button id="btnScanPreColorB" type="button" class="match-hud-seg__btn" data-pre-user-color="b">Pretas</button>
+                  </div>
+                </div>
+                <div class="scan-pre-field">
+                  <span class="scan-pre-field__lbl">Vez de jogar</span>
+                  <div class="match-hud-seg" role="group" aria-label="De quem é a vez">
+                    <button id="btnScanPreTurnW" type="button" class="match-hud-seg__btn is-active" data-pre-turn="w">Brancas</button>
+                    <button id="btnScanPreTurnB" type="button" class="match-hud-seg__btn" data-pre-turn="b">Pretas</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Configurações da IA (visível ao selecionar "Jogar contra uma IA") -->
+            <div id="scanPreBotBlock" class="scan-pre-block scan-pre-block--bot" hidden>
+              <span class="scan-pre-block__lbl">3. Adversário e auxílio contra a IA</span>
+              <div class="scan-pre-bot-row">
+                <label class="scan-pre-field__lbl" for="scanPreBotSelect">Adversário (IA)</label>
+                <select id="scanPreBotSelect" class="bot-quick-select bot-quick-select--hud"></select>
+              </div>
+              <div class="scan-pre-bot-row">
+                <span class="scan-pre-field__lbl">Auxílio durante a partida</span>
+                <div class="match-hud-seg" id="scanPreFbGroup" role="group" aria-label="Modo de feedback contra a IA">
+                  <button type="button" class="match-hud-seg__btn is-active" data-pre-bot-fb="arrows">Setas</button>
+                  <button type="button" class="match-hud-seg__btn" data-pre-bot-fb="badge">Classificação</button>
+                  <button type="button" class="match-hud-seg__btn" data-pre-bot-fb="none">Nenhum</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Setas & Interface da Partida -->
+            <div class="scan-pre-block">
+              <span class="scan-pre-block__lbl" id="scanPreExtrasHeading">3. Setas e recursos do tabuleiro</span>
+              <div id="scanPreBiasRow" class="scan-pre-bias-row">
+                <div class="scan-pre-bot-row">
+                  <span class="scan-pre-field__lbl">Setas do oponente</span>
+                  <div class="bias-seg" id="scanPreBiasGroup" role="group" aria-label="Sentido das setas do oponente">
+                    <button type="button" class="bias-seg__btn is-active" data-pre-bias="impartial">Imparcial</button>
+                    <button type="button" class="bias-seg__btn" data-pre-bias="partial">Parcial</button>
+                  </div>
+                </div>
+                <span id="scanPreBiasHint" class="match-hud-hint">Imparcial: melhores jogadas para os dois lados.</span>
+              </div>
+
+              <div class="match-hud-toggles" role="group" aria-label="Recursos visuais e sonoros">
+                <button id="btnScanPreToggleArrows" type="button" class="match-hud-toggle is-on" aria-pressed="true">
+                  <span class="match-hud-toggle__dot"></span>
+                  <span>Setas</span>
+                </button>
+                <button id="btnScanPreToggleEval" type="button" class="match-hud-toggle is-on" aria-pressed="true">
+                  <span class="match-hud-toggle__dot"></span>
+                  <span>Avaliação</span>
+                </button>
+                <button id="btnScanPreToggleSound" type="button" class="match-hud-toggle is-on" aria-pressed="true">
+                  <span class="match-hud-toggle__dot"></span>
+                  <span>Sons</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Aviso se algum Rei não foi identificado -->
+            <div id="scanPreWarnBanner" class="scan-pre-warn" hidden></div>
+
+            <!-- 5. Ações Finais -->
+            <div class="scan-pre-footer">
+              <button id="btnScanPreEditFirst" type="button" class="btn btn--ghost btn--sm">Ajustar peças no tabuleiro antes</button>
+              <button id="btnScanPreStart" type="button" class="btn btn--primary btn--md">Abrir Tabuleiro (Estudo)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTRAL DO PERFIL: 25 Jogos, Estilo & 6 GMs, Plano de Elo, Trocar Conta e Curva de Aberturas -->
+  <section id="profileDashboardSection" class="profile-dashboard" hidden aria-label="Central do Perfil e Evolução de miguelmendessi"></section>
+
+  <!-- ABA CHAT: Consultor de Xadrez, Repertório, Contra-Aberturas e Análise dos Seus Jogos -->
+  <section id="coachChatSection" class="coach-chat-view" hidden aria-label="Chat de Dúvidas e Consultor de Repertório de Xadrez"></section>
+
+  <!-- MODAL DE CONFIGURAÇÕES ESTILO CHESSREPS (3 COLUNAS LIMPAS) -->
+  <div id="settingsModal" class="settings-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-dialog">
+      <div class="settings-header">
+        <h2 id="settingsModalTitle" class="settings-title">Configurações</h2>
+        <div class="settings-header__right">
+          <button id="btnModalSound" type="button" class="settings-sound-pill is-on">
+            <span id="modalSoundIcon" aria-hidden="true"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+            <span id="modalSoundLabel">Som ligado</span>
+          </button>
+          <button id="btnCloseSettings" type="button" class="settings-close-btn" aria-label="Fechar configurações"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- COLUNA 1: AJUDA -->
+        <div class="settings-col">
+          <button id="btnSettingsSelectLine" type="button" class="settings-nav-row">
+            <span>Escolher linha / variação</span>
+            <span aria-hidden="true">›</span>
+          </button>
+
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>Ajuda</h3>
+              <span>Todas as aberturas</span>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Notas do Coach</div>
+              <div class="settings-choice-row settings-choice-row--3">
+                <button type="button" class="choice-tile is-selected" data-coach-notes="auto">
+                  <span class="choice-icon-lines"><i></i><i class="short"></i></span>
+                  <strong>Auto</strong>
+                </button>
+                <button type="button" class="choice-tile" data-coach-notes="every">
+                  <span class="choice-icon-lines"><i></i><i></i></span>
+                  <strong>Todo lance</strong>
+                </button>
+                <button type="button" class="choice-tile" data-coach-notes="tap">
+                  <span class="choice-icon-lines"><i class="short"></i><i class="short"></i></span>
+                  <strong>Ao tocar</strong>
+                </button>
+              </div>
+              <p id="coachNotesHint" class="settings-card__hint">Explica o lance na primeira vez e após erros; lances já conhecidos ficam diretos.</p>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Setas no tabuleiro</div>
+              <div class="settings-choice-row settings-choice-row--3">
+                <button type="button" class="choice-tile" data-arrows-mode="off">
+                  <span class="mini-board-icon mini-board-icon--off"></span>
+                  <strong>Desligadas</strong>
+                </button>
+                <button type="button" class="choice-tile" data-arrows-mode="notes">
+                  <span class="mini-board-icon mini-board-icon--notes"></span>
+                  <strong>Com notas</strong>
+                </button>
+                <button type="button" class="choice-tile is-selected" data-arrows-mode="always">
+                  <span class="mini-board-icon mini-board-icon--always"></span>
+                  <strong>Sempre</strong>
+                </button>
+              </div>
+              <p id="arrowsModeHint" class="settings-card__hint">Exibe sempre as setas Dourado (Melhor), Azul (Ótima), Verde (Aceitável) e Brilhante.</p>
+            </div>
+
+            <div class="settings-card settings-toggle-list">
+              <label class="settings-toggle-row">
+                <span class="settings-toggle-row__info">
+                  <strong>Barra de avaliação</strong>
+                  <small>Mostra quem está melhor após cada lance</small>
+                </span>
+                <input id="chkEvalBar" type="checkbox" class="toggle-switch" checked />
+              </label>
+
+              <label class="settings-toggle-row">
+                <span class="settings-toggle-row__info">
+                  <strong>Coordenadas em cada casa</strong>
+                  <small>Exibe a1–h8 discretamente no canto de cada casa sem poluir</small>
+                </span>
+                <input id="chkSquareCoords" type="checkbox" class="toggle-switch" checked />
+              </label>
+
+              <label class="settings-toggle-row">
+                <span class="settings-toggle-row__info">
+                  <strong>Virar tabuleiro pela abertura</strong>
+                  <small>Ajusta automaticamente para Brancas ou Pretas</small>
+                </span>
+                <input id="chkAutoFlip" type="checkbox" class="toggle-switch" checked />
+              </label>
+
+              <label class="settings-toggle-row">
+                <span class="settings-toggle-row__info">
+                  <strong>Continuar posição compatível</strong>
+                  <small>Mantém lances em comum ao trocar de abertura</small>
+                </span>
+                <input id="chkSmartSwitch" type="checkbox" class="toggle-switch" checked />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA 2: APARÊNCIA -->
+        <div class="settings-col">
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>Aparência</h3>
+              <span>Visual global</span>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Tabuleiro</div>
+              <div class="settings-choice-row settings-choice-row--board">
+                <button type="button" class="choice-tile" data-board-theme="theme-default">
+                  <span class="board-swatch board-swatch--default"></span>
+                  <strong>Padrão</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-theme="theme-lichess">
+                  <span class="board-swatch board-swatch--lichess"></span>
+                  <strong>Lichess</strong>
+                </button>
+                <button type="button" class="choice-tile is-selected" data-board-theme="theme-green">
+                  <span class="board-swatch board-swatch--green"></span>
+                  <strong>Verde</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-theme="theme-blue">
+                  <span class="board-swatch board-swatch--blue"></span>
+                  <strong>Azul</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-theme="theme-darkblue">
+                  <span class="board-swatch board-swatch--darkblue"></span>
+                  <strong>Azul Escuro</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Peças</div>
+              <div class="settings-choice-row settings-choice-row--3">
+                <button type="button" class="choice-tile" data-piece-style="pieces-lichess">
+                  <span class="piece-swatch piece-swatch--lichess"><img src="img/chesspieces/wN.svg" alt="" /><img src="img/chesspieces/bQ.svg" alt="" /></span>
+                  <strong>Lichess</strong>
+                </button>
+                <button type="button" class="choice-tile is-selected" data-piece-style="pieces-staunty">
+                  <span class="piece-swatch piece-swatch--staunty"><img src="img/chesspieces/wN.svg" alt="" /><img src="img/chesspieces/bQ.svg" alt="" /></span>
+                  <strong>Clássico</strong>
+                </button>
+                <button type="button" class="choice-tile" data-piece-style="pieces-ivory">
+                  <span class="piece-swatch piece-swatch--ivory"><img src="img/chesspieces/wN.svg" alt="" /><img src="img/chesspieces/bQ.svg" alt="" /></span>
+                  <strong>Marfim</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Tamanho do tabuleiro</div>
+              <div class="settings-choice-row settings-choice-row--4">
+                <button type="button" class="choice-tile" data-board-size="sm">
+                  <span class="size-box size-box--sm"></span>
+                  <strong>Pequeno</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-size="md">
+                  <span class="size-box size-box--md"></span>
+                  <strong>Médio</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-size="lg">
+                  <span class="size-box size-box--lg"></span>
+                  <strong>Grande</strong>
+                </button>
+                <button type="button" class="choice-tile is-selected" data-board-size="full">
+                  <span class="size-box size-box--full"></span>
+                  <strong>Cheio</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Tamanho do texto do Coach</div>
+              <div class="settings-choice-row settings-choice-row--3">
+                <button type="button" class="choice-tile is-selected" data-coach-font="default">
+                  <span class="font-sample font-sample--default">Aa</span>
+                  <strong>Padrão</strong>
+                </button>
+                <button type="button" class="choice-tile" data-coach-font="large">
+                  <span class="font-sample font-sample--large">Aa</span>
+                  <strong>Grande</strong>
+                </button>
+                <button type="button" class="choice-tile" data-coach-font="xlarge">
+                  <span class="font-sample font-sample--xlarge">Aa</span>
+                  <strong>Extra</strong>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA 3: CURSO, SOM & COMPARTILHAR -->
+        <div class="settings-col">
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>Este curso</h3>
+              <span id="settingsCourseName">Nenhuma abertura</span>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card__label">Profundidade do treino</div>
+              <div class="settings-depth-stack">
+                <button type="button" class="depth-option" data-train-depth="essentials">
+                  <span class="depth-option__icon" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+                  <span class="depth-option__body">
+                    <strong>Essencial <small id="settingsEssentialsCount">3 linhas</small></strong>
+                    <span>Linha principal e respostas mais comuns</span>
+                  </span>
+                </button>
+                <button type="button" class="depth-option is-selected" data-train-depth="full">
+                  <span class="depth-option__icon" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-4 4-4-7-4 7-4-4-2 10z"/><line x1="2" y1="21" x2="22" y2="21"/></svg></span>
+                  <span class="depth-option__body">
+                    <strong>Domínio Total <small id="settingsFullCount">Todas as linhas</small></strong>
+                    <span>Todas as variações e armas do oponente</span>
+                  </span>
+                </button>
+              </div>
+              <p class="settings-card__hint">Seu progresso nas linhas é mantido ao alternar.</p>
+
+              <label class="settings-toggle-row settings-toggle-row--border">
+                <span class="settings-toggle-row__info">
+                  <strong>Pular início repetido</strong>
+                  <small>Após concluir a 1ª linha, pula o prefixo comum até onde a variação ramifica.</small>
+                </span>
+                <input id="chkSkipSharedStart" type="checkbox" class="toggle-switch" />
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>Som e sensação</h3>
+              <span>Feedback</span>
+            </div>
+            <div class="settings-card">
+              <label class="settings-toggle-row">
+                <span class="settings-toggle-row__info">
+                  <strong>Confete</strong>
+                  <small>Celebra com confete quando você completa uma linha</small>
+                </span>
+                <input id="chkConfetti" type="checkbox" class="toggle-switch" checked />
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>Compartilhar posição</h3>
+            </div>
+            <div class="settings-share-row">
+              <button id="btnShareLichess" type="button" class="share-tile">
+                <span aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+                <strong>Abrir no Lichess</strong>
+              </button>
+              <button id="btnSharePgn" type="button" class="share-tile">
+                <span aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+                <strong>Copiar PGN</strong>
+              </button>
+              <button id="btnShareFen" type="button" class="share-tile">
+                <span aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+                <strong>Copiar FEN</strong>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>App Android e Atualizações</h3>
+              <span id="appUpdaterEnvBadge">App Local</span>
+            </div>
+            <div class="settings-card app-updater-card">
+              <div class="app-updater-meta">
+                <span>Versão instalada:</span>
+                <strong id="appUpdaterVersionText">v1.0.0 (Build #1)</strong>
+              </div>
+              <div class="app-updater-repo-row">
+                <input
+                  id="appUpdaterRepoInput"
+                  type="text"
+                  class="app-updater-repo-input"
+                  placeholder="usuario/repositorio no GitHub"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Repositório GitHub para buscar atualizações do APK"
+                />
+                <button id="btnAppUpdaterSaveRepo" type="button" class="btn btn--secondary btn--xs">Salvar</button>
+              </div>
+              <div class="app-updater-actions">
+                <button id="btnAppUpdaterCheckNow" type="button" class="btn btn--primary btn--xs">Verificar atualizações</button>
+              </div>
+              <div id="appUpdaterStatusBox" class="app-updater-status app-updater-status--idle">
+                <span class="app-updater-status__text">Ao compilar pelo GitHub Actions, seu repositório é vinculado automaticamente.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group__head">
+              <h3>Recomeçar</h3>
+              <span id="settingsResetCourseName">Progresso salvo</span>
+            </div>
+            <button id="btnResetCourseProgress" type="button" class="settings-reset-btn">
+              <span>Zerar progresso do curso</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="vendor/jquery-3.7.1.min.js"></script>
+  <script src="vendor/chess-0.10.3.min.js"></script>
+  <script src="vendor/chessboard-1.0.0.min.js"></script>
+
+  <script src="js/icons.js"></script>
+  <script src="js/app-updater.js"></script>
+  <script src="js/openings-data.js"></script>
+  <script src="js/matchups-data.js"></script>
+  <script src="js/course-data.js"></script>
+  <script src="js/puzzles-data.js"></script>
+  <script src="js/bots-data.js"></script>
+  <script src="js/fast-engine.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/arrows.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/profile-analytics.js"></script>
+  <script src="js/profile-dashboard.js"></script>
+  <script src="js/coach-chat.js"></script>
+  <script src="js/piece-templates-data.js"></script>
+  <script src="js/board-scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

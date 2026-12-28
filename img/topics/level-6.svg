@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a2114"/><stop offset="100%" stop-color="#131317"/></linearGradient>
+    <linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe066"/><stop offset="100%" stop-color="#c99318"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#g6)"/>
+  <!-- Lucena bridge horizontal bar on 4th rank -->
+  <line x1="36" y1="104" x2="284" y2="104" stroke="#f5c542" stroke-width="3" opacity="0.7"/>
+  <line x1="160" y1="26" x2="160" y2="156" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="4 4"/>
+  <!-- Endgame King silhouette -->
+  <g transform="translate(160,104) scale(0.68)">
+    <rect x="-4" y="-76" width="8" height="24" rx="2" fill="#ffe066"/>
+    <rect x="-12" y="-68" width="24" height="8" rx="2" fill="#ffe066"/>
+    <path d="M-26,-42 C-20,-54 20,-54 26,-42 L18,-8 L28,52 H-28 L-18,-8 Z" fill="url(#kg)"/>
+    <rect x="-34" y="50" width="68" height="13" rx="5" fill="#a8760b"/>
+  </g>
+</svg>

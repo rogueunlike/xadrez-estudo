@@ -1,0 +1,7 @@
+{
+  "appName": "Estudo de Xadrez",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "githubRepo": "rogueunlike/xadrez-estudo",
+  "releaseNotes": "Primeira versão do app Android 100% offline: aberturas com modo aberto/trancado, revisão com Stockfish 19 e Torch 4, curso progressivo, puzzles realistas, leitor de print e chat."
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="mBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c4138"/>
+      <stop offset="100%" stop-color="#18231e"/>
+    </linearGradient>
+    <linearGradient id="mSweater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e7a5b"/>
+      <stop offset="100%" stop-color="#2f4d39"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#mBg)"/>
+  <!-- Subtle chessboard wall motif -->
+  <g opacity="0.09" fill="#ffffff">
+    <rect x="0" y="0" width="25" height="25"/><rect x="50" y="0" width="25" height="25"/><rect x="100" y="0" width="25" height="25"/><rect x="150" y="0" width="25" height="25"/>
+    <rect x="25" y="25" width="25" height="25"/><rect x="75" y="25" width="25" height="25"/><rect x="125" y="25" width="25" height="25"/><rect x="175" y="25" width="25" height="25"/>
+    <rect x="0" y="50" width="25" height="25"/><rect x="50" y="50" width="25" height="25"/><rect x="100" y="50" width="25" height="25"/><rect x="150" y="50" width="25" height="25"/>
+  </g>
+  <!-- Shoulders & classic chess dad sweater vest -->
+  <path d="M24 200 C30 156 58 142 100 142 C142 142 170 156 176 200 Z" fill="url(#mSweater)"/>
+  <!-- Shirt collar -->
+  <polygon points="82,140 100,164 118,140" fill="#e9ecef"/>
+  <polygon points="94,154 100,174 106,154" fill="#c04b3c"/>
+  <!-- Neck -->
+  <rect x="86" y="122" width="28" height="24" rx="10" fill="#dfb18e"/>
+  <!-- Ears -->
+  <ellipse cx="62" cy="92" rx="8" ry="12" fill="#d9a884"/>
+  <ellipse cx="138" cy="92" rx="8" ry="12" fill="#d9a884"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="88" rx="38" ry="44" fill="#e7bc9a"/>
+  <!-- Warm hair (classic dad hairline) -->
+  <path d="M62 82 C62 46 80 38 100 38 C120 38 138 46 138 82 C134 62 122 54 100 54 C78 54 66 62 62 82 Z" fill="#5e4635"/>
+  <path d="M68 56 C76 42 96 36 116 42 C126 45 132 52 135 60 C124 50 110 47 96 48 C82 49 72 54 68 56 Z" fill="#705541"/>
+  <!-- Friendly eyebrows -->
+  <path d="M76 74 Q84 69 92 73" fill="none" stroke="#5a4332" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M108 73 Q116 69 124 74" fill="none" stroke="#5a4332" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Glasses (friendly round wireframes) -->
+  <circle cx="84" cy="86" r="11" fill="rgba(255,255,255,0.12)" stroke="#373c44" stroke-width="2.4"/>
+  <circle cx="116" cy="86" r="11" fill="rgba(255,255,255,0.12)" stroke="#373c44" stroke-width="2.4"/>
+  <line x1="95" y1="86" x2="105" y2="86" stroke="#373c44" stroke-width="2.2"/>
+  <!-- Eyes -->
+  <circle cx="84" cy="86" r="3.4" fill="#231f1d"/>
+  <circle cx="116" cy="86" r="3.4" fill="#231f1d"/>
+  <circle cx="85.2" cy="84.8" r="1.1" fill="#ffffff"/>
+  <circle cx="117.2" cy="84.8" r="1.1" fill="#ffffff"/>
+  <!-- Nose -->
+  <path d="M100 84 L96 101 Q100 104 104 101" fill="none" stroke="#c28e6a" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Iconic bushy friendly mustache -->
+  <path d="M78 111 C84 102 95 104 100 108 C105 104 116 102 122 111 C116 116 106 114 100 112 C94 114 84 116 78 111 Z" fill="#5e4635"/>
+  <!-- Warm smile -->
+  <path d="M89 116 Q100 123 111 116" fill="none" stroke="#7d4736" stroke-width="2.3" stroke-linecap="round"/>
+  <!-- Subtle Elo 400 pawn emblem -->
+  <g transform="translate(154,148)" opacity="0.88">
+    <circle cx="16" cy="14" r="6" fill="#d9e5dc"/>
+    <path d="M10 30 L13 20 L19 20 L22 30 Z" fill="#d9e5dc"/>
+    <rect x="8" y="30" width="16" height="4" rx="1.5" fill="#d9e5dc"/>
+  </g>
+</svg>

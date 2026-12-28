@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Bandeira da França (Azul / Branco / Vermelho) -->
+  <rect x="0" y="0" width="107" height="200" fill="#002395"/>
+  <rect x="107" y="0" width="106" height="200" fill="#f6f7fa"/>
+  <rect x="213" y="0" width="107" height="200" fill="#ed2939"/>
+  <!-- Medalhão central escuro com Torre Eiffel + Cadeia de Peões Francesa (e6-d5) -->
+  <circle cx="160" cy="100" r="64" fill="#141824" stroke="#f5c542" stroke-width="4.5"/>
+  <!-- Silhueta estilizada da Torre Eiffel dourada -->
+  <g transform="translate(160,104)">
+    <polygon points="0,-52 -6,-26 6,-26" fill="#f5c542"/>
+    <path d="M-8,-26 L-15,2 L15,2 L8,-26 Z" fill="#f5c542"/>
+    <rect x="-19" y="0" width="38" height="6" rx="2" fill="#ffe28a"/>
+    <path d="M-16,6 L-34,40 L-16,40 C-12,26 -6,20 0,20 C6,20 12,26 16,40 L34,40 L16,6 Z" fill="#f5c542"/>
+    <rect x="-12" y="-28" width="24" height="5" rx="2" fill="#ffe28a"/>
+    <!-- Dois peões pretos e6-d5 flanqueando a base -->
+    <circle cx="-36" cy="14" r="7" fill="#1d222c" stroke="#ffffff" stroke-width="2.2"/>
+    <path d="M-43,22 L-29,22 L-26,38 L-46,38 Z" fill="#1d222c" stroke="#ffffff" stroke-width="2.2"/>
+    <circle cx="36" cy="4" r="7" fill="#1d222c" stroke="#ffffff" stroke-width="2.2"/>
+    <path d="M29,12 L43,12 L46,38 L26,38 Z" fill="#1d222c" stroke="#ffffff" stroke-width="2.2"/>
+  </g>
+</svg>

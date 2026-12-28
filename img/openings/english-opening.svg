@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Bandeira da Inglaterra (Cruz de São Jorge — Abertura Inglesa 1.c4) -->
+  <rect width="320" height="200" fill="#f7f8fa"/>
+  <rect x="136" y="0" width="48" height="200" fill="#ce1124"/>
+  <rect x="0" y="76" width="320" height="48" fill="#ce1124"/>
+  <!-- Medalhão central com o Peão Branco c4 + seta de controle lateral -->
+  <circle cx="160" cy="100" r="62" fill="#15181e" stroke="#ce1124" stroke-width="5"/>
+  <circle cx="160" cy="100" r="55" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <!-- Seta lateral c4 -> d5 -->
+  <line x1="126" y1="124" x2="196" y2="74" stroke="#f5c542" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>
+  <polygon points="200,71 184,72 193,85" fill="#f5c542"/>
+  <!-- Peão Branco c4 -->
+  <g transform="translate(154,106)">
+    <circle cx="0" cy="-34" r="17" fill="#ffffff" stroke="#15181e" stroke-width="3"/>
+    <ellipse cx="0" cy="-14" rx="16" ry="6" fill="#e5ebf2" stroke="#15181e" stroke-width="2.5"/>
+    <path d="M-13,-10 C-12,8 -22,22 -26,34 L26,34 C22,22 12,8 13,-10 Z" fill="#ffffff" stroke="#15181e" stroke-width="3"/>
+    <rect x="-32" y="32" width="64" height="12" rx="5" fill="#ce1124" stroke="#ffffff" stroke-width="2.2"/>
+  </g>
+</svg>

@@ -1,0 +1,142 @@
+name: Compilar e Publicar APK Android
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      version_override:
+        description: 'Versão opcional (ex.: 1.1.0 — vazio usa version.json)'
+        required: false
+        default: ''
+      release_notes:
+        description: 'Notas desta atualização (opcional)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Garantir bibliotecas offline em vendor/
+        run: |
+          mkdir -p vendor
+          [ -f vendor/jquery-3.7.1.min.js ] || curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js -o vendor/jquery-3.7.1.min.js
+          [ -f vendor/chess-0.10.3.min.js ] || curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js -o vendor/chess-0.10.3.min.js
+          [ -f vendor/chessboard-1.0.0.min.js ] || curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js -o vendor/chessboard-1.0.0.min.js
+          [ -f vendor/chessboard-1.0.0.min.css ] || curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css -o vendor/chessboard-1.0.0.min.css
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Calcular versão e build
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version_override }}
+          INPUT_NOTES: ${{ inputs.release_notes }}
+        run: |
+          BASE_VER=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(d.get('version','1.0.0'))")
+          BASE_CODE=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(int(d.get('versionCode',1)))")
+          BASE_NOTES=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(d.get('releaseNotes','Atualização do Estudo de Xadrez.'))")
+          VER="${INPUT_VERSION:-$BASE_VER}"
+          CODE=$((BASE_CODE + GITHUB_RUN_NUMBER))
+          TAG="v${VER}-b${CODE}"
+          NOTES="${INPUT_NOTES:-$BASE_NOTES}"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<EOF"
+            echo "$NOTES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Preparar assinatura consistente do APK
+        id: sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > /tmp/release.jks
+            echo "signed_persistent=true" >> "$GITHUB_OUTPUT"
+            echo "KEYSTORE_FILE=/tmp/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD:-estudoxadrez2026}" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${ANDROID_KEY_ALIAS:-estudoxadrez}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-${ANDROID_KEYSTORE_PASSWORD:-estudoxadrez2026}}" >> "$GITHUB_ENV"
+          else
+            echo "signed_persistent=false" >> "$GITHUB_OUTPUT"
+            keytool -genkeypair -v -keystore /tmp/temp-release.jks -storetype PKCS12 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias estudoxadrez -storepass estudoxadrez2026 -keypass estudoxadrez2026 \
+              -dname "CN=Estudo de Xadrez, OU=Pessoal, O=Local, L=BR, S=BR, C=BR"
+            echo "KEYSTORE_FILE=/tmp/temp-release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=estudoxadrez2026" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=estudoxadrez" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=estudoxadrez2026" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compilar APK Release (100% offline)
+        working-directory: android
+        run: |
+          gradle assembleRelease \
+            -PappVersionName="${{ steps.meta.outputs.version }}" \
+            -PappVersionCode="${{ steps.meta.outputs.code }}" \
+            -PgithubRepo="${{ github.repository }}" \
+            --no-daemon
+
+      - name: Renomear APK final
+        run: |
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          APK_OUT="estudo-xadrez-${{ steps.meta.outputs.tag }}.apk"
+          cp "$APK_SRC" "$APK_OUT"
+          echo "APK_OUT=$APK_OUT" >> "$GITHUB_ENV"
+
+      - name: Salvar APK como Artifact do Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: estudo-xadrez-${{ steps.meta.outputs.tag }}
+          path: ${{ env.APK_OUT }}
+          retention-days: 30
+
+      - name: Publicar Release no GitHub (para atualização em 1 toque no app)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED_PERSISTENT: ${{ steps.sign.outputs.signed_persistent }}
+          REL_NOTES: ${{ steps.meta.outputs.notes }}
+          REL_TAG: ${{ steps.meta.outputs.tag }}
+          REL_CODE: ${{ steps.meta.outputs.code }}
+        run: |
+          {
+            echo "Versão **${REL_TAG}** (Build #${REL_CODE})"
+            echo ""
+            echo "${REL_NOTES}"
+            if [ "$SIGNED_PERSISTENT" != "true" ]; then
+              echo ""
+              echo "> Aviso: este APK foi compilado com assinatura temporária. Para que próximas atualizações instalem por cima sem precisar desinstalar, execute uma única vez o workflow 'Gerar Chave de Assinatura (1a vez)' na aba Actions e salve o Secret ANDROID_KEYSTORE_BASE64."
+            fi
+          } > /tmp/release-notes.md
+
+          gh release create "${REL_TAG}" "$APK_OUT" \
+            --title "Estudo de Xadrez ${REL_TAG}" \
+            --notes-file /tmp/release-notes.md \
+            --latest

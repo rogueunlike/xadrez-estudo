@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="qgBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5b1526"/>
+      <stop offset="55%" stop-color="#2c0e18"/>
+      <stop offset="100%" stop-color="#140c10"/>
+    </linearGradient>
+    <linearGradient id="qgIvory" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e5d5b0"/>
+    </linearGradient>
+    <linearGradient id="qgGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe07d"/>
+      <stop offset="100%" stop-color="#c99326"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#qgBg)"/>
+  <!-- Faixa diagonal real dourada -->
+  <polygon points="0,152 320,26 320,56 0,182" fill="url(#qgGold)" opacity="0.22"/>
+  <!-- Halo circular sutil -->
+  <circle cx="160" cy="100" r="76" fill="rgba(255,224,125,0.08)" stroke="url(#qgGold)" stroke-width="3.5" stroke-dasharray="10 6"/>
+  <!-- Grande Coroa / Dama Branca central (Gambito da Dama) -->
+  <g transform="translate(160,108)">
+    <circle cx="-48" cy="-54" r="7" fill="url(#qgGold)"/>
+    <circle cx="-24" cy="-66" r="7.5" fill="url(#qgGold)"/>
+    <circle cx="0" cy="-72" r="8.5" fill="url(#qgGold)"/>
+    <circle cx="24" cy="-66" r="7.5" fill="url(#qgGold)"/>
+    <circle cx="48" cy="-54" r="7" fill="url(#qgGold)"/>
+    <path d="M-44,-46 L-26,-8 L-22,-58 L-8,-12 L0,-62 L8,-12 L22,-58 L26,-8 L44,-46 L36,24 L-36,24 Z" fill="url(#qgIvory)" stroke="#2c0e18" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="-42" y="24" width="84" height="14" rx="5" fill="url(#qgGold)" stroke="#2c0e18" stroke-width="3"/>
+    <rect x="-48" y="38" width="96" height="14" rx="6" fill="url(#qgIvory)" stroke="#2c0e18" stroke-width="3"/>
+    <!-- Gema rubi no centro da coroa -->
+    <polygon points="0,-16 8,-4 0,8 -8,-4" fill="#b91c3a"/>
+  </g>
+</svg>

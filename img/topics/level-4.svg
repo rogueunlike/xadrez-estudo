@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#251f18"/><stop offset="100%" stop-color="#141417"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#g4)"/>
+  <!-- Pawn chain diagonal -->
+  <line x1="68" y1="138" x2="236" y2="54" stroke="#f5c542" stroke-width="3" stroke-dasharray="6 4" opacity="0.7"/>
+  <g fill="#dfd4be">
+    <g transform="translate(88,128) scale(0.5)"><circle cx="0" cy="-24" r="14"/><path d="M-10,-8 C-9,10 -18,22 -22,34 H22 C18,22 9,10 10,-8 Z"/></g>
+    <g transform="translate(144,100) scale(0.5)"><circle cx="0" cy="-24" r="14"/><path d="M-10,-8 C-9,10 -18,22 -22,34 H22 C18,22 9,10 10,-8 Z"/></g>
+    <g transform="translate(200,72) scale(0.5)"><circle cx="0" cy="-24" r="14"/><path d="M-10,-8 C-9,10 -18,22 -22,34 H22 C18,22 9,10 10,-8 Z"/></g>
+  </g>
+  <!-- Pawn break target circle on base -->
+  <circle cx="88" cy="128" r="24" fill="none" stroke="#e75a4d" stroke-width="2.5"/>
+</svg>

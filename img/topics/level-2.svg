@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#172433"/><stop offset="100%" stop-color="#12141a"/></linearGradient>
+    <linearGradient id="kn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5c542"/><stop offset="100%" stop-color="#b88414"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#g2)"/>
+  <!-- Fork rays -->
+  <path d="M160 110 L76 48 M160 110 L244 48" stroke="#38a1f3" stroke-width="3.5" stroke-dasharray="6 4"/>
+  <circle cx="76" cy="48" r="14" fill="none" stroke="#f5c542" stroke-width="2.5"/>
+  <circle cx="244" cy="48" r="14" fill="none" stroke="#f5c542" stroke-width="2.5"/>
+  <!-- Knight fork icon -->
+  <g transform="translate(160,118) scale(0.75)">
+    <path d="M-28,50 L30,50 L24,36 C16,10 20,-14 10,-34 C2,-50 -14,-54 -24,-46 L-18,-58 L-30,-48 C-34,-38 -38,-22 -34,-12 C-24,-4 -10,-6 -6,0 C-18,12 -26,28 -28,50 Z" fill="url(#kn)"/>
+    <rect x="-34" y="48" width="68" height="11" rx="5" fill="#9a6b0d"/>
+  </g>
+</svg>
