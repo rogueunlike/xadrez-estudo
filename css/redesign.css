@@ -6882,6 +6882,18 @@ body.is-android-app {
   }
 }
 
+/* Garante que qualquer elemento com atributo [hidden] fique realmente oculto mesmo com .btn/.flex */
+[hidden] {
+  display: none !important;
+}
+
+/* Impede que overlays dentro de .board-frame herdem line-height: 0 (evita textos sobrepostos no cabeçalho do HUD!) */
+.match-hud-overlay,
+.match-setup-overlay,
+.promotion-modal {
+  line-height: 1.4 !important;
+}
+
 /* ==========================================================================
    ARQUITETURA MOBILE NATIVA (<= 900px) — TELA ÚNICA 100dvh, BARRA INFERIOR,
    COACH ACIMA DO TABULEIRO E GAVETAS DESLIZANTES (ESTILO CHESS.COM / LICHESS)
@@ -6898,15 +6910,31 @@ body.is-android-app {
 }
 
 @media (max-width: 900px) {
-  /* Evita qualquer pulo de scroll na tela principal de jogo/estudo/revisão */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Evita qualquer pulo de scroll na tela principal de jogo/estudo/revisão (Flexbox exato entre Topbar e BottomNav!) */
   body.section-openings,
   body.section-bots,
   body.section-games,
   body.section-course.course-view-lessons,
   body.section-course.course-view-puzzles,
   body.section-scan.scan-view-board {
-    height: 100dvh;
-    overflow: hidden;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* Nas telas de página inteira (Hub, Chat, Perfil, Config Print), libera rolagem limpa acima da barra inferior */
@@ -6914,35 +6942,51 @@ body.is-android-app {
   body.section-profile,
   body.section-course.course-view-hub,
   body.section-scan.scan-view-setup {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* 1. TOPBAR COMPACTA (44px) */
+  /* 1. TOPBAR COMPACTA (46px — ZERO ESTOURO HORIZONTAL EM 360px!) */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 860;
-    min-height: 44px;
-    padding-top: env(safe-area-inset-top, 0px);
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-height: 46px;
+    padding: env(safe-area-inset-top, 0px) 0 0 0 !important;
+    overflow: hidden;
   }
 
   .topbar__inner {
     display: flex !important;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 5px 10px !important;
-    min-height: 44px;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    gap: 6px !important;
+    padding: 5px 8px !important;
+    min-height: 46px !important;
+    overflow: hidden !important;
   }
 
   .topbar__left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .brand {
+    flex-shrink: 0;
+    gap: 0 !important;
   }
 
   .brand__text,
@@ -6951,28 +6995,41 @@ body.is-android-app {
   }
 
   .brand__logo {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 7px !important;
+  }
+
+  .brand__logo-img {
+    width: 18px !important;
+    height: 18px !important;
   }
 
   .mobile-menu-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    max-width: 48vw;
-    height: 32px;
-    padding: 0 10px;
+    gap: 5px;
+    min-width: 0;
+    max-width: 132px;
+    height: 30px;
+    padding: 0 9px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #edf2fa;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .mobile-menu-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mobile-menu-pill:active {
@@ -6981,43 +7038,107 @@ body.is-android-app {
   }
 
   .topbar__right {
-    gap: 6px;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+    min-width: 0 !important;
   }
 
-  .profile-ratings,
-  .profile-chip__sub,
-  .profile-chip__arrow {
+  .topbar__profile {
+    order: 0 !important;
+    flex: 0 1 auto !important;
+    flex-basis: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 118px !important;
+    justify-content: flex-end !important;
+  }
+
+  /* Compacta o card de perfil gerado por profile.js para nunca estourar a topbar no celular */
+  .topbar__profile .profile-card {
+    width: auto !important;
+    padding: 3px 7px 3px 3px !important;
+    gap: 5px !important;
+    border-radius: 999px !important;
+    min-width: 0 !important;
+    max-width: 118px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .topbar__profile .profile-avatar-trigger {
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar__profile .profile-avatar {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    font-size: 11px !important;
+    border-radius: 50% !important;
+  }
+
+  .topbar__profile .profile-meta {
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+
+  .topbar__profile .profile-top-row {
+    gap: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .topbar__profile .profile-username-link {
+    font-size: 11px !important;
+    max-width: 82px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: inline-block !important;
+  }
+
+  .topbar__profile .profile-ext-icon,
+  .topbar__profile .profile-platform-badge,
+  .topbar__profile .profile-title-badge,
+  .topbar__profile .profile-league-badge,
+  .topbar__profile .profile-sync-time,
+  .topbar__profile .profile-link,
+  .topbar__profile .profile-ratings,
+  .topbar__profile .profile-card-actions {
     display: none !important;
   }
 
-  .profile-chip {
-    padding: 3px 7px 3px 4px;
-    gap: 5px;
-  }
-
-  .profile-chip__avatar {
-    width: 24px;
-    height: 24px;
-  }
-
-  .profile-chip__name {
-    font-size: 11.5px;
-    max-width: 84px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .topbar__actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
   }
 
   .icon-toggle--icononly {
-    width: 32px;
-    height: 32px;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
   }
 
-  /* 2. ÁREA CENTRAL DE TELA ÚNICA (100dvh - Topbar - BottomNav) */
+  /* 2. ÁREA CENTRAL DE TELA ÚNICA (Flex exato entre Topbar e BottomNav — ZERO corte atrás da barra inferior!) */
   .studio-layout {
-    display: block !important;
-    height: calc(100dvh - 44px - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
-    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 100vw !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
@@ -7028,18 +7149,21 @@ body.is-android-app {
     display: none !important;
   }
 
-  /* 3. PALCO DO TABULEIRO — TUDO VISÍVEL SEM SCROLL! */
+  /* 3. PALCO DO TABULEIRO — 100% DENTRO DA TELA, HARMONIOSO E SEM CORTAR NADA */
   .board-stage {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100% !important;
+    min-width: 0 !important;
     display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 6px 5px !important;
-    gap: 4px !important;
-    overflow: hidden;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 4px 6px 6px !important;
+    gap: 5px !important;
+    overflow: hidden !important;
   }
 
   /* Faixa de Coach / Classificação do Lance ACIMA do tabuleiro (lida direto na tela!) */
@@ -7047,11 +7171,12 @@ body.is-android-app {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    min-height: 50px;
-    max-height: 62px;
-    padding: 6px 9px;
+    max-width: 100%;
+    min-height: 46px;
+    max-height: 58px;
+    padding: 5px 8px;
     border-radius: 10px;
     background: #141821;
     border: 1px solid rgba(255, 255, 255, 0.10);
@@ -7114,11 +7239,11 @@ body.is-android-app {
 
   .mobile-live-banner__badge {
     flex-shrink: 0;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    padding: 1.5px 6px;
+    padding: 1.5px 5px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.10);
     color: #f0f4fa;
@@ -7157,20 +7282,21 @@ body.is-android-app {
   }
 
   .mobile-live-banner__title {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     color: #f3f6fb;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .mobile-live-banner__best {
     flex-shrink: 0;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
-    padding: 1px 6px;
+    padding: 1px 5px;
     border-radius: 5px;
     background: rgba(230, 184, 76, 0.18);
     border: 1px solid rgba(230, 184, 76, 0.36);
@@ -7179,8 +7305,8 @@ body.is-android-app {
 
   .mobile-live-banner__msg {
     margin: 0;
-    font-size: 11px;
-    line-height: 1.28;
+    font-size: 10.5px;
+    line-height: 1.26;
     color: #c2cbd9;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -7195,56 +7321,87 @@ body.is-android-app {
     flex-shrink: 0;
   }
 
+  .mobile-live-banner__actions .btn--xs {
+    padding: 3px 6px;
+    font-size: 10px;
+    height: 26px;
+  }
+
   .mobile-live-banner__more {
-    height: 28px;
-    padding: 0 8px;
+    height: 26px;
+    padding: 0 7px;
     border-radius: 7px;
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #dce4f0;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
-  }
-
-  /* Tiras dos jogadores super enxutas */
-  .player-strip {
-    width: 100%;
-    padding: 3px 6px !important;
-    min-height: 24px;
     flex-shrink: 0;
   }
 
+  /* Tiras dos jogadores super enxutas e contidas */
+  .player-strip {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 2px 4px !important;
+    min-height: 22px !important;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .player-strip__identity {
+    min-width: 0;
+    gap: 6px;
+  }
+
   .player-strip__name {
-    font-size: 12px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 56vw;
   }
 
   .turn-indicator {
-    font-size: 10px;
+    font-size: 9.5px;
     padding: 1px 6px;
+    flex-shrink: 0;
   }
 
-  /* Tabuleiro maximizado e perfeitamente quadrado dentro da tela única */
+  /* Tabuleiro maximizado, 100% quadrado e garantido dentro de 100vw e 100dvh */
   .board-with-eval {
-    width: 100%;
-    justify-content: center;
-    align-items: stretch;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: stretch !important;
     gap: 4px !important;
-    flex: 0 0 auto;
-    --mob-board-size: min(calc(100vw - 44px), calc(100dvh - 284px), 440px);
+    flex: 0 0 auto !important;
+    overflow: hidden !important;
+    --mob-board-size: min(calc(100vw - 58px), calc(100dvh - 318px), 420px);
   }
 
   .board-frame {
     width: var(--mob-board-size) !important;
     height: var(--mob-board-size) !important;
-    max-width: 100% !important;
-    flex: 0 0 auto;
+    min-width: 0 !important;
+    max-width: var(--mob-board-size) !important;
+    flex: 0 0 auto !important;
+    border-radius: 6px !important;
+  }
+
+  .chessboard-mount {
+    width: 100% !important;
+    height: 100% !important;
   }
 
   .acc-thermometer {
-    width: 20px !important;
-    padding: 3px 1px !important;
-    border-radius: 6px;
+    width: 18px !important;
+    min-width: 18px !important;
+    padding: 2px 1px !important;
+    border-radius: 5px !important;
+    flex-shrink: 0 !important;
   }
 
   .acc-therm__lbl {
@@ -7252,104 +7409,136 @@ body.is-android-app {
   }
 
   .acc-therm__num {
-    font-size: 8.5px !important;
-  }
-
-  .acc-therm__mid {
-    font-size: 6.5px !important;
-  }
-
-  .eval-bar {
-    width: 14px !important;
-    min-width: 14px !important;
-    border-radius: 5px;
-  }
-
-  .eval-bar__score {
     font-size: 8px !important;
   }
 
-  /* Destinos legais maiores e mais visíveis no toquezinho do celular */
+  .acc-therm__mid {
+    font-size: 6px !important;
+  }
+
+  .eval-bar {
+    width: 20px !important;
+    min-width: 20px !important;
+    border-radius: 5px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .eval-bar__score {
+    font-size: 7.5px !important;
+    letter-spacing: -0.05em !important;
+    padding: 3px 0 !important;
+  }
+
+  /* Destinos legais nítidos e fáceis de enxergar no 1-tap do celular */
   .square-55d63.sq-legal-dot::after {
     width: 34% !important;
     height: 34% !important;
-    background: rgba(15, 23, 18, 0.36) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 18, 0.40) !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
   }
 
   .square-55d63.sq-legal-capture::after {
     border-width: 4.5px !important;
-    border-color: rgba(20, 28, 22, 0.44) !important;
+    border-color: rgba(20, 28, 22, 0.48) !important;
   }
 
-  /* Controlador compacto de 1 bloco abaixo do tabuleiro */
+  /* Controlador compacto contido 100% na caixa (ZERO botão vazando para fora!) */
   .transport-deck {
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     padding: 5px 6px !important;
     gap: 4px !important;
-    border-radius: 10px;
-    flex-shrink: 0;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+    overflow: hidden !important;
   }
 
   .transport-timeline-row {
     gap: 6px;
+    width: 100%;
+    min-width: 0;
   }
 
   .transport-context-tag {
-    font-size: 10px;
-    max-width: 96px;
+    font-size: 9.5px;
+    max-width: 84px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .transport-scrubber {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .transport-counter {
+    font-size: 9.5px;
+    flex-shrink: 0;
+  }
+
+  .transport-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+
+  .transport-buttons .t-btn {
+    min-width: 0 !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 2px !important;
+    justify-content: center !important;
+  }
+
+  .transport-buttons .t-btn small {
+    display: none !important;
+  }
+
+  .board-utility-row--clean {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .match-hud-summary-pill {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 7px !important;
+    font-size: 10px !important;
+    height: 30px !important;
+    overflow: hidden !important;
+  }
+
+  .match-hud-summary-pill span:last-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .transport-counter {
-    font-size: 10px;
-  }
-
-  .transport-buttons {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .transport-buttons .t-btn {
-    min-height: 32px;
-    padding: 4px 2px !important;
-    justify-content: center;
-  }
-
-  .transport-buttons .t-btn small {
-    display: none;
-  }
-
-  .board-utility-row--clean {
-    gap: 5px;
-    flex-wrap: nowrap;
-  }
-
-  .match-hud-summary-pill {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 4px 8px;
-    font-size: 10.5px;
-    height: 32px;
-  }
-
   .board-quick-tools {
-    gap: 4px;
-    flex-shrink: 0;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
   }
 
   .board-quick-tools #btnRedo,
   .board-quick-tools #btnReset {
-    display: none;
+    display: none !important;
   }
 
   .board-quick-tools .btn--xs {
-    height: 32px;
-    padding: 0 8px;
-    font-size: 11px;
+    height: 30px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
   }
 
   .mobile-only-btn {
@@ -7359,25 +7548,33 @@ body.is-android-app {
   }
 
   .match-hud-gear-btn {
-    width: 32px;
-    height: 32px;
-    min-height: 32px;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
   }
 
   /* Barras de Lição e Puzzle compactas no celular */
   .course-board-bar,
   .puzzle-board-bar {
-    width: 100%;
-    padding: 4px 0 !important;
-    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 2px 0 !important;
+    gap: 5px !important;
     flex-shrink: 0;
   }
 
   .course-board-bar .btn,
   .puzzle-board-bar .btn {
     flex: 1 1 0;
-    padding: 7px 6px !important;
-    font-size: 11.5px !important;
+    min-width: 0;
+    padding: 6px 5px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* 4. PAINÉIS LATERAIS VIRAM GAVETAS DESLIZANTES LIMPAS (BOTTOM SHEETS) */
@@ -7417,9 +7614,9 @@ body.is-android-app {
     left: 0 !important;
     right: 0 !important;
     bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-    top: calc(44px + env(safe-area-inset-top, 0px) + 6px) !important;
+    top: calc(46px + env(safe-area-inset-top, 0px) + 6px) !important;
     width: 100% !important;
-    max-width: 100% !important;
+    max-width: 100vw !important;
     height: auto !important;
     max-height: none !important;
     border-radius: 16px 16px 0 0 !important;
@@ -7439,7 +7636,7 @@ body.is-android-app {
   }
 
   .panel--analysis {
-    top: calc(44px + env(safe-area-inset-top, 0px) + 10dvh) !important;
+    top: calc(46px + env(safe-area-inset-top, 0px) + 10dvh) !important;
     z-index: 905 !important;
   }
 
@@ -7473,9 +7670,52 @@ body.is-android-app {
     -webkit-overflow-scrolling: touch;
   }
 
+  .panel--openings .openings-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 0 0 auto !important;
+    grid-template-columns: 1fr !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+    padding-right: 0 !important;
+    gap: 6px !important;
+  }
+
+  .panel--openings .opening-btn {
+    flex: 0 0 auto !important;
+    min-height: 52px !important;
+    height: auto !important;
+    padding: 8px 10px 8px 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .panel--openings .opening-btn__left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .panel--openings .opening-btn__meta {
+    display: flex !important;
+    flex-shrink: 0 !important;
+  }
+
   .panel--openings .active-opening-box {
-    max-height: none;
-    overflow-y: visible;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+
+  .panel--openings .active-opening__controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .panel--openings .active-opening__controls .btn--full {
+    grid-column: 1 / -1 !important;
   }
 
   .panel--analysis .review-cockpit-grid {
@@ -7496,20 +7736,103 @@ body.is-android-app {
     font-size: 12px;
   }
 
-  /* 5. BARRA DE NAVEGAÇÃO INFERIOR FIXA (ZONA DO POLEGAR — CHESS.COM / LICHESS STYLE) */
+  /* Overlays do tabuleiro (Engrenagem HUD, Setup Eu x IA, Promoção) em tela cheia centralizada no celular! */
+  .match-hud-overlay,
+  .match-setup-overlay,
+  .promotion-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 980 !important;
+    padding: 14px !important;
+    border-radius: 0 !important;
+  }
+
+  .match-hud-card {
+    padding: 14px !important;
+    width: 100% !important;
+    max-width: 390px !important;
+    max-height: calc(100dvh - 36px) !important;
+    overflow-y: auto !important;
+  }
+
+  .match-hud-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .match-hud-seg {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+
+  .match-hud-select {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .match-setup-card {
+    padding: 14px !important;
+    width: 100% !important;
+    max-width: 380px !important;
+    max-height: calc(100dvh - 36px) !important;
+    overflow-y: auto !important;
+  }
+
+  .match-setup-choices {
+    gap: 7px !important;
+  }
+
+  .match-setup-choice {
+    padding: 10px 6px !important;
+    min-width: 0 !important;
+  }
+
+  .match-setup-choice strong {
+    font-size: 12px !important;
+  }
+
+  .match-setup-choice small {
+    font-size: 10px !important;
+  }
+
+  /* Garante 1 coluna limpa sem estouro em Hub Aprendizado, Perfil, Histórico e Chat no celular */
+  .learning-hub__cards,
+  .pd-grid,
+  .pd-kpis,
+  .evo-openings-grid,
+  .chat-shell {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pd-account-bar__info,
+  .pd-account-bar__controls {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .pd-account-input {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* 5. BARRA DE NAVEGAÇÃO INFERIOR FIXA (ZONA DO POLEGAR — 100vw EXATO!) */
   .mobile-bottom-nav {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
+    width: 100vw !important;
+    max-width: 100vw !important;
     z-index: 950;
     height: calc(56px + env(safe-area-inset-bottom, 0px));
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 3px calc(4px + env(safe-area-inset-bottom, 0px));
     background: #0d1016;
     border-top: 1px solid rgba(255, 255, 255, 0.10);
     box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
   }
 
   .mobile-bnav__btn {
@@ -7518,16 +7841,25 @@ body.is-android-app {
     align-items: center;
     justify-content: center;
     gap: 2px;
+    min-width: 0;
     border: none;
     background: transparent;
     color: #8f99aa;
     font-family: var(--font-ui);
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 700;
-    border-radius: 9px;
-    padding: 3px 2px;
+    border-radius: 8px;
+    padding: 3px 1px;
     cursor: pointer;
+    overflow: hidden;
     transition: color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .mobile-bnav__btn span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mobile-bnav__btn.is-active {
@@ -7537,19 +7869,5 @@ body.is-android-app {
 
   .mobile-bnav__btn:active {
     transform: scale(0.95);
-  }
-
-  /* Ajustes extras para overlay de setup Eu x IA caber dentro do tabuleiro mobile */
-  .match-setup-card {
-    padding: 12px !important;
-    max-width: 94%;
-  }
-
-  .match-setup-choices {
-    gap: 6px !important;
-  }
-
-  .match-setup-choice {
-    padding: 10px 6px !important;
   }
 }

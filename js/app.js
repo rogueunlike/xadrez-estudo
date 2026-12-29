@@ -138,6 +138,7 @@
     wasSelectedBeforeDrag: false,
     suppressNextClickOn: null,
     suppressClickTimer: null,
+    lastTouchAt: 0,
     touchDragSource: null,
     touchTapStart: null,
     mobileSheet: null, // null | 'left' | 'right'
@@ -10325,8 +10326,19 @@
       showMoveComparisonOnBoard(state.viewPly);
     });
 
-    // Clique nas casas do tabuleiro + toquezinho instantâneo (0ms delay) no mobile
+    // Clique nas casas do tabuleiro + bloqueio de ghost mouse events no touch Android (1-tap 100% instantâneo!)
+    function blockGhostMouseAfterTouch(e) {
+      if (state.lastTouchAt && (Date.now() - state.lastTouchAt) < 750) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
+    }
+    dom.chessboard.addEventListener('mousedown', blockGhostMouseAfterTouch, true);
+    dom.chessboard.addEventListener('mouseup', blockGhostMouseAfterTouch, true);
+    dom.chessboard.addEventListener('click', blockGhostMouseAfterTouch, true);
+
     dom.chessboard.addEventListener('touchstart', function (e) {
+      state.lastTouchAt = Date.now();
       if (!e.touches || e.touches.length !== 1) {
         state.touchTapStart = null;
         return;
@@ -10339,9 +10351,10 @@
         time: Date.now(),
         sq: sqEl ? sqEl.getAttribute('data-square') : null
       };
-    }, { passive: true });
+    }, { capture: true, passive: true });
 
     dom.chessboard.addEventListener('touchend', function (e) {
+      state.lastTouchAt = Date.now();
       var st = state.touchTapStart;
       state.touchTapStart = null;
       if (!st || !e.changedTouches || !e.changedTouches.length) return;
@@ -10350,7 +10363,7 @@
       var dy = t.clientY - st.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
       var dur = Date.now() - st.time;
-      if (dist > 18 || dur > 380) return;
+      if (dist > 20 || dur > 420) return;
 
       var elAtPt = document.elementFromPoint(t.clientX, t.clientY);
       var sqEl = (elAtPt && elAtPt.closest) ? elAtPt.closest('[data-square]') : null;
@@ -10360,8 +10373,9 @@
       // Se o chessboard.js já iniciou drag nessa casa, o onDrop cuida de manter a seleção;
       // se foi toque em casa vazia, peça adversária (captura!) ou peça fora de drag, executa handleSquareClick na hora!
       if (state.touchDragSource !== sq) {
-        armSuppressClick(sq, 520);
+        state.suppressNextClickOn = null;
         handleSquareClick(sq);
+        armSuppressClick(sq, 600);
       }
     }, { passive: true });
 
@@ -12536,13 +12550,14 @@
       orientation: 'white',
       showNotation: true,
       pieceTheme: 'img/chesspieces/{piece}.svg',
-      moveSpeed: 190,
-      snapbackSpeed: 140,
-      snapSpeed: 40,
-      appearSpeed: 160,
+      moveSpeed: 170,
+      snapbackSpeed: 20,
+      snapSpeed: 30,
+      appearSpeed: 140,
       onDragStart: onDragStart,
       onDrop: onDrop,
-      onSnapEnd: onSnapEnd
+      onSnapEnd: onSnapEnd,
+      onSnapbackEnd: onSnapEnd
     });
 
     populateReviewOpeningDropdown();
@@ -12564,8 +12579,13 @@
       state.course.expandedLevelId = chosen;
     })();
     applyAllPrefs(true);
+    if (state.board) state.board.resize();
     syncOverlayToBoard();
-    setTimeout(syncOverlayToBoard, 180);
+    setTimeout(function () {
+      if (state.board) state.board.resize();
+      refreshBoardSquareStates();
+      syncOverlayToBoard();
+    }, 180);
     bindEvents();
     renderOpeningsList();
     renderActiveOpeningBox();

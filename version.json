@@ -1,7 +1,7 @@
 {
   "appName": "Estudo de Xadrez",
-  "version": "1.1.0",
-  "versionCode": 2,
+  "version": "1.2.0",
+  "versionCode": 3,
   "githubRepo": "rogueunlike/xadrez-estudo",
-  "releaseNotes": "Layout 100% redimensionado para celular em tela única (sem rolagem ao jogar), barra de navegação inferior ao alcance do polegar, classificação e explicação do lance direto acima do tabuleiro, toquezinho instantâneo nas peças mostrando lances permitidos com feedback háptico e gavetas deslizantes."
+  "releaseNotes": "Corrige 1-tap instantâneo nas peças (mostra todos os lances permitidos no primeiro toque sem precisar segurar, eliminando eventos fantasma do Android), corrige lista de aberturas em 1 coluna, barra completa abaixo do tabuleiro sem cortes e modais HUD/Setup centralizados em tela cheia."
 }
