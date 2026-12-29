@@ -5,10 +5,10 @@
   var STORAGE_DISMISSED_KEY = 'xadrez_updater_dismissed_tag_v1';
 
   var FALLBACK_META = {
-    appName: 'Estudo de Xadrez',
-    version: '1.0.0',
-    versionCode: 1,
-    githubRepo: '',
+    appName: 'Escaque',
+    version: '2.0.0',
+    versionCode: 10,
+    githubRepo: 'rogueunlike/xadrez-estudo',
     releaseNotes: ''
   };
 

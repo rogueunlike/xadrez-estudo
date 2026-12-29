@@ -54,7 +54,7 @@ jobs:
         run: |
           BASE_VER=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(d.get('version','1.0.0'))")
           BASE_CODE=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(int(d.get('versionCode',1)))")
-          BASE_NOTES=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(d.get('releaseNotes','Atualização do Estudo de Xadrez.'))")
+          BASE_NOTES=$(python3 -c "import json; d=json.load(open('version.json', encoding='utf-8')); print(d.get('releaseNotes','Atualização do Escaque.'))")
           VER="${INPUT_VERSION:-$BASE_VER}"
           CODE=$((BASE_CODE + GITHUB_RUN_NUMBER))
           TAG="v${VER}-b${CODE}"
@@ -107,14 +107,14 @@ jobs:
       - name: Renomear APK final
         run: |
           APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
-          APK_OUT="estudo-xadrez-${{ steps.meta.outputs.tag }}.apk"
+          APK_OUT="escaque-${{ steps.meta.outputs.tag }}.apk"
           cp "$APK_SRC" "$APK_OUT"
           echo "APK_OUT=$APK_OUT" >> "$GITHUB_ENV"
 
       - name: Salvar APK como Artifact do Actions
         uses: actions/upload-artifact@v4
         with:
-          name: estudo-xadrez-${{ steps.meta.outputs.tag }}
+          name: escaque-${{ steps.meta.outputs.tag }}
           path: ${{ env.APK_OUT }}
           retention-days: 30
 
@@ -137,6 +137,6 @@ jobs:
           } > /tmp/release-notes.md
 
           gh release create "${REL_TAG}" "$APK_OUT" \
-            --title "Estudo de Xadrez ${REL_TAG}" \
+            --title "Escaque ${REL_TAG}" \
             --notes-file /tmp/release-notes.md \
             --latest

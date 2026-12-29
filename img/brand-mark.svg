@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Escaque">
+  <defs>
+    <linearGradient id="esqBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c212b"/>
+      <stop offset="55%" stop-color="#11151d"/>
+      <stop offset="100%" stop-color="#0a0d12"/>
+    </linearGradient>
+    <linearGradient id="esqBrass" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f6de9d"/>
+      <stop offset="48%" stop-color="#d8ae56"/>
+      <stop offset="100%" stop-color="#9e7426"/>
+    </linearGradient>
+    <linearGradient id="esqIvory" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbf7ec"/>
+      <stop offset="100%" stop-color="#dfd4bc"/>
+    </linearGradient>
+    <clipPath id="esqSquircle">
+      <rect x="6" y="6" width="116" height="116" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base obsidiana arredondada com padrão escaque 2x2 sutil -->
+  <g clip-path="url(#esqSquircle)">
+    <rect x="6" y="6" width="116" height="116" fill="url(#esqBg)"/>
+    <rect x="6" y="6" width="58" height="58" fill="#ffffff" fill-opacity="0.032"/>
+    <rect x="64" y="64" width="58" height="58" fill="#ffffff" fill-opacity="0.032"/>
+    <!-- Brilho superior discreto -->
+    <ellipse cx="64" cy="14" rx="58" ry="22" fill="#f3d68a" fill-opacity="0.075"/>
+  </g>
+
+  <!-- Moldura externa chanfrada em latão -->
+  <rect x="7" y="7" width="114" height="114" rx="27" fill="none" stroke="url(#esqBrass)" stroke-opacity="0.55" stroke-width="2"/>
+
+  <!-- Losango central "Escaque" (a casa do tabuleiro rotacionada em 45 graus) -->
+  <path d="M64 18 L110 64 L64 110 L18 64 Z" fill="#0d1118" fill-opacity="0.72" stroke="url(#esqBrass)" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Detalhe quadriculado sutil nos cantos internos do losango -->
+  <path d="M64 25 L86 47 L64 69 L42 47 Z" fill="#d8ae56" fill-opacity="0.08"/>
+
+  <!-- Coroa geométrica exclusiva (Torre + Coroa fundidas em peça autoral) -->
+  <path d="M44 44 L44 35 L52 35 L52 40 L59 40 L59 33 L69 33 L69 40 L76 40 L76 35 L84 35 L84 44 L79 51 L49 51 Z"
+        fill="url(#esqBrass)"/>
+
+  <!-- Corpo esculpido da peça (fenda diagonal estratégica de cavalo/torre) -->
+  <path d="M51 54 L77 54 L79 81 L49 81 Z" fill="url(#esqIvory)"/>
+  <path d="M54 54 L77 54 L63 72 L51 72 Z" fill="#11151d" fill-opacity="0.14"/>
+  <!-- Estrela-losango gravada no peito da peça -->
+  <path d="M64 59 L70 67 L64 75 L58 67 Z" fill="#141923"/>
+  <path d="M64 62.2 L67.4 67 L64 71.8 L60.6 67 Z" fill="url(#esqBrass)"/>
+
+  <!-- Pedestal duplo forjado em latão -->
+  <path d="M44 84 L84 84 L87 91 L41 91 Z" fill="url(#esqBrass)"/>
+  <rect x="46" y="93" width="36" height="4.2" rx="2.1" fill="#f3d68a" fill-opacity="0.72"/>
+</svg>

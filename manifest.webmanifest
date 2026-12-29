@@ -1,0 +1,17 @@
+{
+  "name": "Escaque — Ateliê de Xadrez",
+  "short_name": "Escaque",
+  "description": "Ateliê pessoal de xadrez: aberturas de Campeonatos Mundiais, revisão estilo CAPS2, IAs, puzzles realistas e análise tática.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    {
+      "src": "img/brand-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

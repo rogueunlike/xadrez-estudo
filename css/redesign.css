@@ -7871,3 +7871,949 @@ body.is-android-app {
     transform: scale(0.95);
   }
 }
+
+
+/* ==========================================================================
+   ESCAQUE ATELIER v2.0 — IDENTIDADE EXCLUSIVA, LEGIBILIDADE & MECÂNICAS
+   ========================================================================== */
+
+:root {
+  --bg-app: #0b0d12;
+  --bg-panel: #131720;
+  --bg-panel-alt: #0f1219;
+  --bg-elevated: #1a202c;
+  --bg-hover: #232a38;
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(224, 184, 96, 0.24);
+  --escaque-gold: #e4bc63;
+  --escaque-gold-hi: #f4d68c;
+  --escaque-gold-deep: #9d7524;
+  --escaque-emerald: #68ba6d;
+  --escaque-emerald-deep: #3d7d44;
+}
+
+html,
+body {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(ellipse 960px 440px at 50% -110px, rgba(228, 188, 99, 0.085), transparent 72%),
+    radial-gradient(ellipse 680px 360px at 14% 110%, rgba(78, 128, 168, 0.055), transparent 70%);
+}
+
+/* --- 2 Temas Exclusivos de Tabuleiro (Escaque Obsidiana & Latão + Nogueira) --- */
+body.theme-escaque {
+  --sq-light: #e8e0cf;
+  --sq-dark: #455666;
+  --sq-coord-on-light: #354554;
+  --sq-coord-on-dark: #efe7d6;
+}
+
+body.theme-escaque .board-frame {
+  box-shadow:
+    0 0 0 1px rgba(228, 188, 99, 0.28),
+    0 18px 46px rgba(0, 0, 0, 0.56);
+}
+
+body.theme-walnut {
+  --sq-light: #ead9be;
+  --sq-dark: #84593c;
+  --sq-coord-on-light: #6b4328;
+  --sq-coord-on-dark: #f4e6cf;
+}
+
+body.theme-emerald {
+  --sq-light: #e4ece6;
+  --sq-dark: #2f6653;
+  --sq-coord-on-light: #245242;
+  --sq-coord-on-dark: #edf5ef;
+}
+
+.board-swatch--escaque {
+  background: repeating-conic-gradient(#e8e0cf 0% 25%, #455666 0% 50%) 0 0 / 14px 14px;
+  border-color: rgba(228, 188, 99, 0.48) !important;
+}
+
+.board-swatch--walnut {
+  background: repeating-conic-gradient(#ead9be 0% 25%, #84593c 0% 50%) 0 0 / 14px 14px;
+}
+
+.board-swatch--emerald {
+  background: repeating-conic-gradient(#e4ece6 0% 25%, #2f6653 0% 50%) 0 0 / 14px 14px;
+}
+
+.settings-choice-row--board {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+
+.toggle-switch:checked {
+  background: linear-gradient(135deg, #e7c26d, #c69635) !important;
+  border-color: rgba(246, 222, 157, 0.65) !important;
+}
+
+.choice-tile.is-selected,
+.depth-option.is-selected {
+  border-color: rgba(228, 188, 99, 0.62) !important;
+  background: rgba(228, 188, 99, 0.10) !important;
+}
+
+/* --- Marca Exclusiva ESCAQUE & Barra Superior Zero-Colisão (1200px–1920px) --- */
+.topbar {
+  background: rgba(11, 13, 18, 0.92);
+  border-bottom: 1px solid rgba(228, 188, 99, 0.14);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.34);
+}
+
+.topbar__inner {
+  padding: 6px 16px;
+  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.brand {
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.brand__logo {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand__logo-img {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.brand__title {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: #f6efe0;
+  line-height: 1.08;
+}
+
+.brand__subtitle {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--escaque-gold);
+  opacity: 0.88;
+}
+
+.main-nav {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.main-nav__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.main-nav__inner::-webkit-scrollbar {
+  display: none;
+}
+
+.main-nav__tab {
+  padding: 7px 10px !important;
+  gap: 6px !important;
+  font-size: 12.5px !important;
+  border-radius: 9px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.main-nav__tab.is-active {
+  background: linear-gradient(180deg, rgba(228, 188, 99, 0.18), rgba(228, 188, 99, 0.08)) !important;
+  border-color: rgba(228, 188, 99, 0.42) !important;
+  color: #f9ebc6 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.18), 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.main-nav__tab.is-active .main-nav__icon {
+  color: var(--escaque-gold-hi) !important;
+}
+
+.main-nav__badge {
+  font-size: 10px !important;
+  padding: 1px 5px !important;
+  border-radius: 99px !important;
+}
+
+@media (max-width: 1360px) and (min-width: 901px) {
+  .topbar__inner {
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .brand__subtitle {
+    display: none;
+  }
+  .main-nav__tab {
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+  }
+  .main-nav__badge {
+    display: none !important;
+  }
+}
+
+/* --- Card Compacto & 100% Clicável de Perfil na Topbar --- */
+.topbar__right {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.profile-card.profile-card--compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.profile-card.profile-card--compact:hover {
+  border-color: rgba(228, 188, 99, 0.42);
+  background: rgba(228, 188, 99, 0.08);
+}
+
+.profile-card__open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 6px 1px 1px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  text-align: left;
+  min-width: 0;
+}
+
+.profile-card--compact .profile-avatar {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(228, 188, 99, 0.48);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.profile-compact-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.profile-compact-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f4f6fb;
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-elo-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--escaque-gold-hi);
+  letter-spacing: -0.01em;
+}
+
+.profile-elo-chip--muted {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+}
+
+.profile-card--compact .profile-refresh-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.profile-card--compact .profile-refresh-btn:hover {
+  color: var(--escaque-gold-hi);
+  border-color: rgba(228, 188, 99, 0.4);
+  background: rgba(228, 188, 99, 0.10);
+}
+
+/* --- Botões Mais Bonitos, Simples, Táteis e Legíveis --- */
+.btn {
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  border-radius: 9px;
+  transition: transform 0.11s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.btn--primary {
+  background: linear-gradient(180deg, #e7c26d 0%, #c99c3c 100%) !important;
+  color: #131008 !important;
+  border: 1px solid rgba(255, 236, 184, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.45), 0 4px 14px rgba(201, 156, 60, 0.28) !important;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f0cf80 0%, #d5a847 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.55), 0 6px 18px rgba(213, 168, 71, 0.36) !important;
+}
+
+.btn--secondary {
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: #e6ebf4 !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(228, 188, 99, 0.32) !important;
+  color: #ffffff !important;
+}
+
+.btn--ghost {
+  color: #a9b4c7 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f3f6fc !important;
+}
+
+.t-btn--primary {
+  background: linear-gradient(180deg, #e7c26d 0%, #c99c3c 100%) !important;
+  color: #131008 !important;
+  border-color: rgba(255, 236, 184, 0.5) !important;
+}
+
+.t-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f0cf80 0%, #d5a847 100%) !important;
+}
+
+/* --- Painel Esquerdo de Aberturas & Bots Mais Respirável no Desktop --- */
+.panel--openings .openings-grid {
+  max-height: 44vh;
+  min-height: 220px;
+}
+
+.active-opening-box {
+  padding: 10px 11px !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0.015)) !important;
+  border: 1px solid rgba(228, 188, 99, 0.18) !important;
+}
+
+.active-opening-box .opening-art-banner {
+  height: 62px !important;
+}
+
+.selected-bot-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(228, 188, 99, 0.12), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(228, 188, 99, 0.28);
+}
+
+.selected-bot-compact__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.selected-bot-compact__lbl {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--escaque-gold);
+}
+
+.selected-bot-compact__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f6f8fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Cartões de Sugestão Ultra-Limpos & Legíveis --- */
+.suggestion-card {
+  padding: 10px 11px !important;
+  border-radius: 11px !important;
+  gap: 10px !important;
+}
+
+.suggestion-card__san {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: #f8fafd !important;
+}
+
+.suggestion-card__reason {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  color: #c2cad8 !important;
+}
+
+.acc-impact-strip {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px 8px !important;
+  padding: 4px 8px !important;
+  margin-top: 6px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.038) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  font-size: 11px !important;
+}
+
+.acc-impact-strip__delta {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.acc-impact-strip__detail {
+  font-size: 10.5px !important;
+  color: #9ba5b7 !important;
+}
+
+.arrow-legend {
+  gap: 5px 9px !important;
+  padding: 6px 8px !important;
+  border-radius: 9px !important;
+  background: rgba(255, 255, 255, 0.026);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.legend-item {
+  font-size: 10.5px !important;
+  color: #aeb8c9 !important;
+}
+
+/* --- MECÂNICA EXCLUSIVA 1: RAIO-X TÁTICO (PEÇAS EM PERIGO & ALVOS SOLTOS) --- */
+.xray-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.xray-toggle-btn.is-active {
+  background: rgba(228, 188, 99, 0.18) !important;
+  border-color: rgba(228, 188, 99, 0.62) !important;
+  color: #f9e3a8 !important;
+  box-shadow: 0 0 0 2px rgba(228, 188, 99, 0.14);
+}
+
+.square-55d63.sq-xray-danger::before {
+  content: '!';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e14949;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  box-shadow: 0 1px 6px rgba(225, 73, 73, 0.72), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+.square-55d63.sq-xray-danger {
+  box-shadow: inset 0 0 0 3px rgba(235, 72, 72, 0.92), inset 0 0 16px rgba(235, 72, 72, 0.36) !important;
+}
+
+.square-55d63.sq-xray-target::before {
+  content: '★';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e4bc63;
+  color: #151108;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  box-shadow: 0 1px 6px rgba(228, 188, 99, 0.75), 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+
+.square-55d63.sq-xray-target {
+  box-shadow: inset 0 0 0 3px rgba(228, 188, 99, 0.92), inset 0 0 16px rgba(228, 188, 99, 0.32) !important;
+}
+
+/* --- MECÂNICA EXCLUSIVA 2: MODO FOCO / ZEN (Z) --- */
+.zen-exit-pill {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 960;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 188, 99, 0.45);
+  background: rgba(15, 19, 27, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f6e4b3;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zen-exit-pill:hover {
+  background: rgba(228, 188, 99, 0.16);
+  border-color: var(--escaque-gold-hi);
+  transform: translateY(-1px);
+}
+
+body.zen-mode {
+  --board-cap: 590px !important;
+  --board-vh-offset: 215px !important;
+}
+
+body.zen-mode .topbar {
+  display: none !important;
+}
+
+body.zen-mode .studio-layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: 960px !important;
+  min-height: 100vh !important;
+  align-items: center !important;
+  margin: 0 auto !important;
+  padding: 12px 16px !important;
+}
+
+body.zen-mode .panel--openings,
+body.zen-mode .panel--analysis {
+  display: none !important;
+}
+
+body.zen-mode .board-stage {
+  --board-cap: 590px !important;
+  --board-vh-offset: 215px !important;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+/* --- MECÂNICA EXCLUSIVA 3: RESUMO PÓS-PARTIDA ELEGANTE --- */
+.gameover-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(9, 11, 16, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  line-height: 1.4 !important;
+}
+
+.gameover-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 20px 18px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1a1f2a 0%, #12161e 100%);
+  border: 1px solid rgba(228, 188, 99, 0.34);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.gameover-card__crest {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 2px;
+}
+
+.gameover-card__crest img {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+.gameover-card__badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(228, 188, 99, 0.16);
+  color: var(--escaque-gold-hi);
+  border: 1px solid rgba(228, 188, 99, 0.35);
+}
+
+.gameover-card__badge--loss {
+  background: rgba(229, 91, 80, 0.16);
+  color: #ff9c94;
+  border-color: rgba(229, 91, 80, 0.38);
+}
+
+.gameover-card__badge--draw {
+  background: rgba(140, 158, 184, 0.16);
+  color: #d2dce9;
+  border-color: rgba(140, 158, 184, 0.35);
+}
+
+.gameover-card__title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #f8f9fc;
+  letter-spacing: -0.02em;
+}
+
+.gameover-card__sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: #a9b4c5;
+  line-height: 1.45;
+}
+
+.gameover-card__metrics {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+
+.gameover-metric {
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gameover-metric__lbl {
+  font-size: 9.5px;
+  color: #8c96a8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gameover-metric__val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: #f6efe0;
+}
+
+.gameover-card__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.gameover-card__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+/* --- CORREÇÕES MOBILE FINAIS (<= 900px): Perfil 100% clicável, Chat, Lição, Config & Raio-X --- */
+@media (max-width: 900px) {
+  #btnToggleZen {
+    display: none !important;
+  }
+
+  .topbar__profile {
+    max-width: 132px !important;
+  }
+
+  .topbar__profile .profile-card.profile-card--compact {
+    padding: 2px 6px 2px 2px !important;
+    max-width: 132px !important;
+    border-color: rgba(228, 188, 99, 0.24) !important;
+    background: rgba(228, 188, 99, 0.07) !important;
+  }
+
+  .topbar__profile .profile-card__open-btn {
+    padding: 0 3px 0 0 !important;
+    gap: 5px !important;
+  }
+
+  .topbar__profile .profile-compact-name {
+    font-size: 11px !important;
+    max-width: 82px !important;
+  }
+
+  .topbar__profile .profile-elo-chip {
+    display: none !important;
+  }
+
+  .topbar__profile .profile-card-actions {
+    display: none !important;
+  }
+
+  /* Mantém Raio-X compacto como ícone + label curto ou só ícone no celular sem espremer a barra */
+  .board-quick-tools .xray-toggle-btn span {
+    display: none !important;
+  }
+
+  .board-quick-tools .xray-toggle-btn {
+    width: 30px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+
+  /* Lições e Puzzles: 1 fileira limpa horizontal — SOMENTE quando o respectivo modo estiver ativo! */
+  body.section-course.course-view-lessons .course-board-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding: 4px 2px 2px !important;
+  }
+
+  body.section-course.course-view-puzzles .puzzle-board-bar {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    padding: 4px 2px 2px !important;
+  }
+
+  .course-board-bar .btn,
+  .puzzle-board-bar .btn {
+    width: 100% !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Chat Mobile 100% Limpo: oculta sidebar lateral verbosa, cabeçalho em 1 bloco sem quebrar texto, composer nítido */
+  body.section-chat .coach-chat-view {
+    padding: 6px 8px calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    height: auto !important;
+    min-height: calc(100dvh - 52px) !important;
+  }
+
+  .chat-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    height: calc(100dvh - 114px - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 480px !important;
+  }
+
+  .chat-sidebar {
+    display: none !important;
+  }
+
+  .chat-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+  }
+
+  .chat-main__head {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .chat-main__identity {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .chat-main__identity strong {
+    font-size: 14px !important;
+    white-space: normal !important;
+  }
+
+  .chat-main__identity span {
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+  }
+
+  .chat-main__head-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .chat-messages {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 10px 10px 12px !important;
+    gap: 10px !important;
+  }
+
+  .chat-msg {
+    gap: 0 !important;
+  }
+
+  .chat-coach-avatar {
+    display: none !important;
+  }
+
+  .chat-bubble--coach {
+    padding: 11px 12px !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .chat-coach-title {
+    font-size: 14.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  .chat-coach-text,
+  .chat-coach-bullets li {
+    font-size: 12.2px !important;
+    line-height: 1.42 !important;
+  }
+
+  .chat-composer {
+    padding: 8px !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+    align-items: center !important;
+  }
+
+  .chat-composer textarea,
+  .chat-input {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 84px !important;
+    padding: 9px 10px !important;
+    font-size: 12.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Modal de Configurações no celular: sem texto quebrado no pill de Som */
+  .settings-backdrop {
+    padding: 8px !important;
+  }
+
+  .settings-dialog {
+    padding: 14px 12px !important;
+    max-height: calc(100dvh - 16px) !important;
+    border-radius: 16px !important;
+  }
+
+  .settings-header {
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .settings-title {
+    font-size: 17px !important;
+    white-space: nowrap !important;
+  }
+
+  .settings-sound-pill {
+    white-space: nowrap !important;
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .settings-choice-row--board {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .gameover-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 985 !important;
+  }
+}

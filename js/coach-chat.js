@@ -1828,7 +1828,7 @@
 
     return (
       '<div class="chat-msg chat-msg--coach">' +
-        '<div class="chat-coach-avatar" aria-hidden="true"><img src="img/chesspieces/wN.svg" alt="" /></div>' +
+        '<div class="chat-coach-avatar" aria-hidden="true"><img src="img/brand-mark.svg" alt="" /></div>' +
         '<div class="chat-bubble chat-bubble--coach">' +
           '<div class="chat-coach-meta">' +
             '<span class="chat-coach-badge">' + escapeHtml(p.badge || 'Consultor de Xadrez') + '</span>' +
@@ -1950,7 +1950,7 @@
     if (chatState.isTyping) {
       html +=
         '<div class="chat-msg chat-msg--coach chat-msg--typing">' +
-          '<div class="chat-coach-avatar" aria-hidden="true"><img src="img/chesspieces/wN.svg" alt="" /></div>' +
+          '<div class="chat-coach-avatar" aria-hidden="true"><img src="img/brand-mark.svg" alt="" /></div>' +
           '<div class="chat-bubble chat-bubble--coach chat-bubble--typing">' +
             '<span class="chat-typing-dots"><i></i><i></i><i></i></span>' +
             '<span>' + escapeHtml(chatState.typingLabel || 'Pensando...') + '</span>' +

@@ -1,7 +1,7 @@
 {
-  "appName": "Estudo de Xadrez",
-  "version": "1.2.0",
-  "versionCode": 3,
+  "appName": "Escaque",
+  "version": "2.0.0",
+  "versionCode": 10,
   "githubRepo": "rogueunlike/xadrez-estudo",
-  "releaseNotes": "Corrige 1-tap instantâneo nas peças (mostra todos os lances permitidos no primeiro toque sem precisar segurar, eliminando eventos fantasma do Android), corrige lista de aberturas em 1 coluna, barra completa abaixo do tabuleiro sem cortes e modais HUD/Setup centralizados em tela cheia."
+  "releaseNotes": "Nova identidade exclusiva Escaque (nome, emblema geométrico e ícone Android adaptativo em obsidiana e latão), 3 novos temas de tabuleiro exclusivos (Escaque, Nogueira e Esmeralda), mecânicas inéditas (Raio-X Tático de peças penduradas, Modo Foco/Zen e Resumo Pós-Partida), botões mais limpos e legíveis, topbar sem colisões no desktop e correções completas de Chat, Perfil e Lições no celular."
 }

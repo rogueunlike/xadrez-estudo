@@ -94,6 +94,8 @@
     lastMoveBadge: null, // { square: 'e4', classification: 'best' }
     arrowsEnabled: true,
     soundEnabled: true,
+    xrayEnabled: false, // Raio-X Tático (X): destaca peças penduradas/em perigo e alvos soltos
+    zenMode: false,     // Modo Foco / Zen (Z): colapsa painéis laterais para concentração total
 
     activeLeftTab: 'openings', // 'openings' | 'course' | 'bots' | 'games'
     activeRightTab: 'analysis', // 'analysis' | 'review' | 'basis'
@@ -254,7 +256,7 @@
       evalBar: true,              // mostra barra de avaliação após cada lance
       squareCoords: true,         // mostra coordenada (a1-h8) em cada casa do tabuleiro
       analysisEngine: 'stockfish-19-lite', // 'stockfish-19-lite' | 'stockfish-19' | 'torch-4' | 'torch-4-lite'
-      boardTheme: 'theme-green',  // 'theme-default' | 'theme-lichess' | 'theme-green' | 'theme-blue' | 'theme-darkblue'
+      boardTheme: 'theme-escaque', // 'theme-escaque' | 'theme-walnut' | 'theme-green' | 'theme-default' | 'theme-lichess' | 'theme-blue' | 'theme-darkblue'
       pieceStyle: 'pieces-staunty', // 'pieces-lichess' | 'pieces-staunty' | 'pieces-ivory'
       boardSize: 'full',          // 'sm' | 'md' | 'lg' | 'full'
       coachFont: 'default',       // 'default' | 'large' | 'xlarge'
@@ -300,6 +302,20 @@
     dom.btnHudToggleEvalBar = document.getElementById('btnHudToggleEvalBar');
     dom.btnHudToggleSound = document.getElementById('btnHudToggleSound');
     dom.btnHudToggleCoords = document.getElementById('btnHudToggleCoords');
+    dom.btnHudToggleXray = document.getElementById('btnHudToggleXray');
+    dom.btnToggleXray = document.getElementById('btnToggleXray');
+    dom.btnToggleZen = document.getElementById('btnToggleZen');
+    dom.btnExitZenFloat = document.getElementById('btnExitZenFloat');
+    dom.gameOverOverlay = document.getElementById('gameOverOverlay');
+    dom.gameOverBadge = document.getElementById('gameOverBadge');
+    dom.gameOverTitle = document.getElementById('gameOverTitle');
+    dom.gameOverSub = document.getElementById('gameOverSub');
+    dom.gameOverUserAcc = document.getElementById('gameOverUserAcc');
+    dom.gameOverMoves = document.getElementById('gameOverMoves');
+    dom.gameOverOppAcc = document.getElementById('gameOverOppAcc');
+    dom.btnGameOverReview = document.getElementById('btnGameOverReview');
+    dom.btnGameOverRematch = document.getElementById('btnGameOverRematch');
+    dom.btnGameOverClose = document.getElementById('btnGameOverClose');
     dom.hudAnalysisEngineSelect = document.getElementById('hudAnalysisEngineSelect');
     dom.btnSuggestionsBiasBadge = document.getElementById('btnSuggestionsBiasBadge');
 
@@ -1006,6 +1022,8 @@
     if (global.ProfileDashboard) {
       global.ProfileDashboard.open(subTab);
     }
+    closeMobileSheets();
+    syncMobileChrome();
     if (typeof global.scrollTo === 'function') global.scrollTo(0, 0);
   }
 
@@ -1040,12 +1058,13 @@
       scan: 'Ler Print',
       chat: 'Chat'
     };
+    var isProfileOpen = document.body.classList.contains('section-profile');
     var activeTab = state.activeLeftTab || 'openings';
-    var pillLabel = tabLabels[activeTab] || 'Aberturas';
-    if (activeTab === 'openings' && state.selectedOpeningId && state.engine) {
+    var pillLabel = isProfileOpen ? 'Perfil' : (tabLabels[activeTab] || 'Aberturas');
+    if (!isProfileOpen && activeTab === 'openings' && state.selectedOpeningId && state.engine) {
       var curOp = state.engine.getOpening(state.selectedOpeningId);
       if (curOp) pillLabel = curOp.shortName;
-    } else if (activeTab === 'bots' && (state.mode === 'bot-w' || state.mode === 'bot-b')) {
+    } else if (!isProfileOpen && activeTab === 'bots' && (state.mode === 'bot-w' || state.mode === 'bot-b')) {
       var curBot = getSelectedBotProfile();
       if (curBot) pillLabel = 'vs ' + curBot.shortName;
     }
@@ -1059,7 +1078,7 @@
     if (dom.mobileBottomNav) {
       var bBtns = dom.mobileBottomNav.querySelectorAll('[data-mobile-tab]');
       for (var bi = 0; bi < bBtns.length; bi++) {
-        var isAct = bBtns[bi].getAttribute('data-mobile-tab') === activeTab;
+        var isAct = !isProfileOpen && bBtns[bi].getAttribute('data-mobile-tab') === activeTab;
         bBtns[bi].classList.toggle('is-active', isAct);
         bBtns[bi].setAttribute('aria-current', isAct ? 'page' : 'false');
       }
@@ -1274,22 +1293,17 @@
     if (!dom.botsList || !dom.selectedBotBanner) return;
     var activeBot = getSelectedBotProfile();
 
+    // Faixa compacta de início rápido (sem duplicar o card inteiro do bot já exibido abaixo)
     dom.selectedBotBanner.innerHTML =
-      '<div class="selected-bot-banner__top">' +
-        renderBotAvatarHtml(activeBot, 'bot-avatar--lg') +
-        '<div class="bot-card__info">' +
-          '<div class="bot-card__head">' +
-            '<span class="bot-title-pill' + (activeBot.category === 'elo' ? ' bot-title-pill--elo' : '') + '">' + escapeHtml(activeBot.title) + '</span>' +
-            '<span class="bot-card__name">' + escapeHtml(activeBot.name) + '</span>' +
-            '<span class="bot-elo-pill" title="Força real: ' + activeBot.elo + ' Elo">' + escapeHtml(formatBotEloLabel(activeBot)) + '</span>' +
-          '</div>' +
-          (activeBot.personality ? '<span class="bot-personality-tag">' + escapeHtml(activeBot.personality) + '</span>' : '') +
-          '<p class="selected-bot-banner__desc">' + escapeHtml(activeBot.tagline) + '</p>' +
+      '<div class="selected-bot-compact">' +
+        '<div class="selected-bot-compact__meta">' +
+          '<span class="selected-bot-compact__lbl">Adversário pronto</span>' +
+          '<strong class="selected-bot-compact__name">' + escapeHtml(activeBot.name) + ' <span class="bot-elo-pill">' + escapeHtml(formatBotEloLabel(activeBot)) + '</span></strong>' +
         '</div>' +
-      '</div>' +
-      '<button type="button" id="btnPlaySelectedBot" class="btn btn--primary btn--sm">' +
-        uiIcon('swords', 14) + ' Jogar: Você × ' + escapeHtml(activeBot.shortName) + ' (' + escapeHtml(formatBotEloLabel(activeBot)) + ')' +
-      '</button>';
+        '<button type="button" id="btnPlaySelectedBot" class="btn btn--primary btn--sm">' +
+          uiIcon('swords', 14) + ' Jogar agora' +
+        '</button>' +
+      '</div>';
 
     var playBtn = document.getElementById('btnPlaySelectedBot');
     if (playBtn) {
@@ -1613,9 +1627,9 @@
   function applyAllPrefs(skipResize) {
     var p = state.prefs;
 
-    // 1. Tema do tabuleiro (5 temas)
-    document.body.classList.remove('theme-default', 'theme-lichess', 'theme-green', 'theme-blue', 'theme-darkblue', 'theme-wood');
-    document.body.classList.add(p.boardTheme || 'theme-green');
+    // 1. Tema do tabuleiro (8 temas — inclui Escaque, Nogueira e Esmeralda exclusivos)
+    document.body.classList.remove('theme-escaque', 'theme-walnut', 'theme-emerald', 'theme-default', 'theme-lichess', 'theme-green', 'theme-blue', 'theme-darkblue', 'theme-wood');
+    document.body.classList.add(p.boardTheme || 'theme-escaque');
 
     // 2. Estilo das peças (3 estilos)
     document.body.classList.remove('pieces-lichess', 'pieces-staunty', 'pieces-ivory');
@@ -1830,6 +1844,14 @@
       var coordsOn = state.prefs.squareCoords !== false;
       dom.btnHudToggleCoords.classList.toggle('is-on', coordsOn);
       dom.btnHudToggleCoords.setAttribute('aria-pressed', String(coordsOn));
+    }
+    if (dom.btnHudToggleXray) {
+      dom.btnHudToggleXray.classList.toggle('is-on', !!state.xrayEnabled);
+      dom.btnHudToggleXray.setAttribute('aria-pressed', String(!!state.xrayEnabled));
+    }
+    if (dom.btnToggleXray) {
+      dom.btnToggleXray.classList.toggle('is-active', !!state.xrayEnabled);
+      dom.btnToggleXray.setAttribute('aria-pressed', String(!!state.xrayEnabled));
     }
     syncAnalysisEngineSelects(state.prefs.analysisEngine);
 
@@ -2144,11 +2166,140 @@
     }
   }
 
+  // --- Raio-X Tático (Escaque exclusivo): detecta peças penduradas e alvos vulneráveis ---
+  function computeTacticalXray() {
+    var result = { danger: [], target: [] };
+    if (!state.game) return result;
+    var grid = state.game.board();
+    var files = 'abcdefgh';
+    var vals = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+
+    function listAttackers(tr, tc, byColor) {
+      var list = [];
+      // Peões
+      var pRow = byColor === 'w' ? tr + 1 : tr - 1;
+      if (pRow >= 0 && pRow < 8) {
+        if (tc - 1 >= 0 && grid[pRow][tc - 1] && grid[pRow][tc - 1].color === byColor && grid[pRow][tc - 1].type === 'p') list.push(1);
+        if (tc + 1 < 8 && grid[pRow][tc + 1] && grid[pRow][tc + 1].color === byColor && grid[pRow][tc + 1].type === 'p') list.push(1);
+      }
+      // Cavalos
+      var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (var k = 0; k < kn.length; k++) {
+        var nr = tr + kn[k][0], nc = tc + kn[k][1];
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          var kp = grid[nr][nc];
+          if (kp && kp.color === byColor && kp.type === 'n') list.push(3);
+        }
+      }
+      // Rei
+      for (var dr = -1; dr <= 1; dr++) {
+        for (var dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          var kr = tr + dr, kc = tc + dc;
+          if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8) {
+            var kg = grid[kr][kc];
+            if (kg && kg.color === byColor && kg.type === 'k') list.push(100);
+          }
+        }
+      }
+      // Deslizantes (Bispo/Torre/Dama)
+      var rays = [
+        [-1, 0, 'r'], [1, 0, 'r'], [0, -1, 'r'], [0, 1, 'r'],
+        [-1, -1, 'b'], [-1, 1, 'b'], [1, -1, 'b'], [1, 1, 'b']
+      ];
+      for (var d = 0; d < rays.length; d++) {
+        var rr = tr + rays[d][0], cc = tc + rays[d][1], req = rays[d][2];
+        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+          var sp = grid[rr][cc];
+          if (sp) {
+            if (sp.color === byColor && (sp.type === req || sp.type === 'q')) {
+              list.push(vals[sp.type]);
+            }
+            break;
+          }
+          rr += rays[d][0];
+          cc += rays[d][1];
+        }
+      }
+      list.sort(function (a, b) { return a - b; });
+      return list;
+    }
+
+    var myColor = getActiveUserSideColor();
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var pc = grid[r][c];
+        if (!pc || pc.type === 'k') continue;
+        var enemy = pc.color === 'w' ? 'b' : 'w';
+        var atk = listAttackers(r, c, enemy);
+        if (!atk.length) continue;
+        var def = listAttackers(r, c, pc.color);
+        var myVal = vals[pc.type] || 1;
+        var lowestAtk = atk[0];
+        var isVulnerable = (def.length === 0) || (lowestAtk < myVal) || (atk.length > def.length);
+        if (!isVulnerable) continue;
+        var sq = files[c] + (8 - r);
+        if (pc.color === myColor) result.danger.push(sq);
+        else result.target.push(sq);
+      }
+    }
+    return result;
+  }
+
+  function toggleXrayMode(forceState) {
+    state.xrayEnabled = typeof forceState === 'boolean' ? forceState : !state.xrayEnabled;
+    document.body.classList.toggle('xray-active', state.xrayEnabled);
+    syncMatchHudUI();
+    refreshBoardSquareStates();
+    if (state.xrayEnabled) {
+      var xr = computeTacticalXray();
+      var parts = [];
+      if (xr.danger.length) parts.push(xr.danger.length + (xr.danger.length === 1 ? ' peça sua em perigo' : ' peças suas em perigo'));
+      if (xr.target.length) parts.push(xr.target.length + (xr.target.length === 1 ? ' alvo solto do oponente' : ' alvos soltos do oponente'));
+      showToast(parts.length ? ('Raio-X Tático: ' + parts.join(' • ')) : 'Raio-X Tático ativo: nenhuma peça pendurada no momento.');
+    } else {
+      showToast('Raio-X Tático desativado.');
+    }
+  }
+
+  function setZenMode(on) {
+    state.zenMode = !!on;
+    document.body.classList.toggle('zen-mode', state.zenMode);
+    if (dom.btnToggleZen) {
+      dom.btnToggleZen.classList.toggle('is-active', state.zenMode);
+      dom.btnToggleZen.setAttribute('aria-pressed', String(state.zenMode));
+    }
+    if (dom.btnExitZenFloat) dom.btnExitZenFloat.hidden = !state.zenMode;
+    resizeBoardSoon();
+  }
+
+  function hideGameOverOverlay() {
+    if (dom.gameOverOverlay) dom.gameOverOverlay.hidden = true;
+  }
+
+  function showGameOverOverlay(opts) {
+    if (!dom.gameOverOverlay) return;
+    if (dom.gameOverBadge) {
+      dom.gameOverBadge.textContent = opts.badge || 'Partida Encerrada';
+      dom.gameOverBadge.className = 'gameover-card__badge gameover-card__badge--' + (opts.tone || 'neutral');
+    }
+    if (dom.gameOverTitle) dom.gameOverTitle.textContent = opts.title || 'Partida encerrada';
+    if (dom.gameOverSub) dom.gameOverSub.textContent = opts.sub || '';
+    if (dom.gameOverMoves) dom.gameOverMoves.textContent = String(Math.ceil((state.history.length || 0) / 2));
+
+    var uAccTxt = dom.accThermBotNum ? dom.accThermBotNum.textContent : '—';
+    var oAccTxt = dom.accThermTopNum ? dom.accThermTopNum.textContent : '—';
+    if (dom.gameOverUserAcc) dom.gameOverUserAcc.textContent = uAccTxt || '—';
+    if (dom.gameOverOppAcc) dom.gameOverOppAcc.textContent = oAccTxt || '—';
+    if (dom.btnGameOverReview) dom.btnGameOverReview.hidden = state.history.length < 2;
+    dom.gameOverOverlay.hidden = false;
+  }
+
   function refreshBoardSquareStates() {
     ensureSquareCoordLabels();
     var allSq = dom.chessboard.querySelectorAll('.square-55d63');
     for (var i = 0; i < allSq.length; i++) {
-      allSq[i].classList.remove('sq-last-move', 'sq-in-check', 'sq-right-mark', 'sq-path-from', 'sq-path-to', 'sq-best-alt-from', 'sq-best-alt-to', 'sq-played-err', 'sq-book-main-from', 'sq-book-main-to');
+      allSq[i].classList.remove('sq-last-move', 'sq-in-check', 'sq-right-mark', 'sq-path-from', 'sq-path-to', 'sq-best-alt-from', 'sq-best-alt-to', 'sq-played-err', 'sq-book-main-from', 'sq-book-main-to', 'sq-xray-danger', 'sq-xray-target');
     }
 
     if (state.viewPly > 0 && state.history[state.viewPly - 1] && !state.review.showingBeforeComparison) {
@@ -2236,6 +2387,19 @@
         if (el) el.classList.add('sq-right-mark');
       }
     });
+
+    // Raio-X Tático: realça peças penduradas suas (vermelho) e alvos soltos do oponente (dourado)
+    if (state.xrayEnabled && !state.botSetup.open && !state.matchHudOpen) {
+      var xr = computeTacticalXray();
+      for (var xd = 0; xd < xr.danger.length; xd++) {
+        var dEl = dom.chessboard.querySelector('[data-square="' + xr.danger[xd] + '"]');
+        if (dEl) dEl.classList.add('sq-xray-danger');
+      }
+      for (var xt = 0; xt < xr.target.length; xt++) {
+        var tEl = dom.chessboard.querySelector('[data-square="' + xr.target[xt] + '"]');
+        if (tEl) tEl.classList.add('sq-xray-target');
+      }
+    }
   }
 
   // --- Barra de Avaliação Vertical (funciona em Estudo, vs IA, Aprender e Revisão quando ativada) ---
@@ -2304,6 +2468,7 @@
     cancelPendingAnalysis();
     clearSelection();
     clearMoveBadgeOnBoard();
+    hideGameOverOverlay();
     state.review.showingBeforeComparison = false;
     state.review.retryEntry = null;
     state.review.retryFeedback = null;
@@ -3505,13 +3670,11 @@
                             : (isPartialOpp
                                 ? (' suggestion-card--' + s.tier.replace('_', '-'))
                                 : (s.isHumanAlternative ? ' suggestion-card--human-alt' : '')))))));
-      var shownTierLbl = isBookMain
-        ? (s.isMainLine === false ? 'Variação Ativa' : 'Linha Principal')
-        : (isBookVar
-            ? (s.isMainLine ? 'Linha Principal' : (s.isNamedVariation ? 'Variação' : 'Variante de Livro'))
-            : ((s.tier === 'best' && s.source === 'theory')
-                ? 'Melhor (Teoria)'
-                : (tierLabel[cardTierCls] || 'Sugestão')));
+      var shownTierLbl = isBook
+        ? ''
+        : ((s.tier === 'best' && s.source === 'theory')
+            ? 'Melhor (Teoria)'
+            : (tierLabel[cardTierCls] || 'Sugestão'));
       var iconGlyph = isBook
         ? uiIcon('bookOpen', 14)
         : (isBrilliant ? '!!' : (isGreat ? '!' : '↗'));
@@ -3532,7 +3695,7 @@
               oppPartialTag +
               compTag +
               humanTag +
-              '<span class="suggestion-card__tier">' + shownTierLbl + '</span>' +
+              (shownTierLbl ? '<span class="suggestion-card__tier">' + shownTierLbl + '</span>' : '') +
             '</div>' +
             '<p class="suggestion-card__reason">' + escapeHtml(s.reason) + '</p>' +
             accImpactHtml +
@@ -3566,15 +3729,37 @@
   }
 
   function checkGameOverBanner() {
-    if (!global.ChessUtils.isGameOver(state.game)) return false;
-    var winner = state.game.turn() === 'w' ? 'Pretas' : 'Brancas';
+    if (!global.ChessUtils.isGameOver(state.game)) {
+      hideGameOverOverlay();
+      return false;
+    }
+    var winnerColor = state.game.turn() === 'w' ? 'b' : 'w';
+    var winner = winnerColor === 'w' ? 'Brancas' : 'Pretas';
+    var isBotMode = state.mode === 'bot-w' || state.mode === 'bot-b';
+    var userColor = getActiveUserSideColor();
+    var userWon = winnerColor === userColor;
+    var activeBot = isBotMode ? getSelectedBotProfile() : null;
+
     if (global.ChessUtils.isCheckmate(state.game)) {
+      var titleText = isBotMode
+        ? (userWon ? 'Você venceu ' + activeBot.shortName + '!' : activeBot.shortName + ' deu xeque-mate')
+        : ('Vitória das ' + winner + ' por xeque-mate!');
       setCoachCard({
-        status: 'best',
+        status: userWon || !isBotMode ? 'best' : 'mistake',
         badge: 'Xeque-Mate!',
-        title: 'Vitória das ' + winner + ' por xeque-mate!',
-        message: 'Partida encerrada. Clique em "Revisar esta" no histórico para ver a análise completa dos seus erros e acertos.'
+        title: titleText,
+        message: 'Partida encerrada. Clique em "Revisar partida agora" para descobrir seus erros, jogadas brilhantes e ponto de virada.'
       });
+      if (!state.review.active && !state.course.active && !state.puzzle.active && state.history.length >= 2) {
+        showGameOverOverlay({
+          badge: isBotMode ? (userWon ? 'Vitória por Xeque-Mate' : 'Derrota por Xeque-Mate') : 'Xeque-Mate',
+          tone: userWon || !isBotMode ? 'win' : 'loss',
+          title: titleText,
+          sub: isBotMode
+            ? (userWon ? 'Excelente precisão! Revise a partida para guardar o que funcionou.' : 'Revise a partida para ver em qual lance o jogo virou e como punir melhor.')
+            : ('Vitória das ' + winner + ' em ' + Math.ceil(state.history.length / 2) + ' lances.')
+        });
+      }
     } else if (global.ChessUtils.isStalemate(state.game)) {
       setCoachCard({
         status: 'acceptable',
@@ -3582,6 +3767,14 @@
         title: 'Empate por afogamento (rei afogado)',
         message: 'O lado da vez não possui lances legais, mas o rei não está em xeque.'
       });
+      if (!state.review.active && !state.course.active && !state.puzzle.active && state.history.length >= 2) {
+        showGameOverOverlay({
+          badge: 'Empate • Afogamento',
+          tone: 'draw',
+          title: 'Rei afogado!',
+          sub: 'Sem lances legais e sem xeque — a partida terminou empatada.'
+        });
+      }
     } else {
       setCoachCard({
         status: 'acceptable',
@@ -3589,6 +3782,14 @@
         title: 'Partida empatada',
         message: 'Empate por material insuficiente, repetição tripla ou regra dos 50 lances.'
       });
+      if (!state.review.active && !state.course.active && !state.puzzle.active && state.history.length >= 2) {
+        showGameOverOverlay({
+          badge: 'Empate',
+          tone: 'draw',
+          title: 'Partida empatada',
+          sub: 'Material insuficiente, repetição tripla ou regra dos 50 lances.'
+        });
+      }
     }
     return true;
   }
@@ -8813,7 +9014,7 @@
     closeMobileSheets();
     syncMobileLiveBanner({
       status: 'theory',
-      badge: lv.eloRange + ' • ' + ls.category,
+      badge: lv.eloRange + ' • ' + (ls.concept || ls.conceptTag || ls.category || 'Fundamento'),
       title: ls.title,
       message: ls.goal || ls.summary || 'Encontre o lance correto no tabuleiro.',
       bestPillText: ''
@@ -10216,6 +10417,47 @@
         showToast(state.prefs.squareCoords ? 'Coordenadas ativadas em todas as casas (a1–h8).' : 'Coordenadas mantidas apenas nas bordas do tabuleiro.');
       });
     }
+    if (dom.btnHudToggleXray) {
+      dom.btnHudToggleXray.addEventListener('click', function () {
+        toggleXrayMode();
+      });
+    }
+    if (dom.btnToggleXray) {
+      dom.btnToggleXray.addEventListener('click', function () {
+        toggleXrayMode();
+      });
+    }
+    if (dom.btnToggleZen) {
+      dom.btnToggleZen.addEventListener('click', function () {
+        setZenMode(!state.zenMode);
+      });
+    }
+    if (dom.btnExitZenFloat) {
+      dom.btnExitZenFloat.addEventListener('click', function () {
+        setZenMode(false);
+      });
+    }
+    if (dom.btnGameOverClose) {
+      dom.btnGameOverClose.addEventListener('click', function () {
+        hideGameOverOverlay();
+      });
+    }
+    if (dom.btnGameOverReview) {
+      dom.btnGameOverReview.addEventListener('click', function () {
+        hideGameOverOverlay();
+        if (dom.btnReviewCurrentGame) dom.btnReviewCurrentGame.click();
+      });
+    }
+    if (dom.btnGameOverRematch) {
+      dom.btnGameOverRematch.addEventListener('click', function () {
+        hideGameOverOverlay();
+        if (state.mode === 'bot-w' || state.mode === 'bot-b') {
+          openBotMatchSetup(state.selectedBotId);
+        } else if (dom.btnReset) {
+          dom.btnReset.click();
+        }
+      });
+    }
     if (dom.hudAnalysisEngineSelect) {
       dom.hudAnalysisEngineSelect.addEventListener('change', function () {
         handleAnalysisEngineChange(this.value);
@@ -11166,7 +11408,9 @@
     // Esc fecha o modal de Configurações, painel da partida, setup Eu x IA ou gaveta do Histórico
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if (state.mobileSheet) {
+        if (dom.gameOverOverlay && !dom.gameOverOverlay.hidden) {
+          hideGameOverOverlay();
+        } else if (state.mobileSheet) {
           closeMobileSheets();
         } else if (dom.settingsModal && !dom.settingsModal.hidden) {
           closeSettingsModal();
@@ -11176,11 +11420,13 @@
           closeBotMatchSetup(true);
         } else if (state.review.historyDrawerOpen) {
           setReviewHistoryDrawer(false);
+        } else if (state.zenMode) {
+          setZenMode(false);
         }
       }
     });
 
-    // Atalhos de teclado (← → avançam/voltam demo ou partida, Espaço reproduz/pausa, F vira tabuleiro)
+    // Atalhos de teclado (← → avançam/voltam demo ou partida, Espaço reproduz/pausa, F vira tabuleiro, X Raio-X, Z Zen)
     document.addEventListener('keydown', function (e) {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
         return;
@@ -11197,6 +11443,10 @@
         }
       } else if (e.key === 'f' || e.key === 'F') {
         setOrientation(state.orientation === 'white' ? 'black' : 'white');
+      } else if (e.key === 'x' || e.key === 'X') {
+        toggleXrayMode();
+      } else if (e.key === 'z' || e.key === 'Z') {
+        setZenMode(!state.zenMode);
       }
     });
 
@@ -12300,7 +12550,7 @@
   function syncAccountLabelsInDom() {
     var uname = getActiveUsername();
     try {
-      document.title = 'Estudo de Xadrez — Aberturas, Revisão e Análise | ' + uname;
+      document.title = 'Escaque — Ateliê de Xadrez | ' + uname;
     } catch (e) { /* ignore */ }
     var profEl = document.getElementById('chesscomProfile');
     if (profEl) profEl.setAttribute('aria-label', 'Perfil do Chess.com de ' + uname);
@@ -12611,6 +12861,14 @@
 
   // Ponte para o botão Voltar nativo do Android (fecha modais/modos antes de sair do app)
   global.handleAndroidBackPress = function () {
+    if (dom.gameOverOverlay && !dom.gameOverOverlay.hidden) {
+      hideGameOverOverlay();
+      return true;
+    }
+    if (state.zenMode) {
+      setZenMode(false);
+      return true;
+    }
     if (state.mobileSheet) {
       closeMobileSheets();
       return true;

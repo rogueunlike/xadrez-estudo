@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0e12" />
-  <title>Estudo de Xadrez — Aberturas, Revisão e Análise | miguelmendessi</title>
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Escaque — Ateliê de Xadrez | miguelmendessi</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+  <link rel="apple-touch-icon" href="img/brand-mark.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,18 +17,18 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/redesign.css" />
 </head>
-<body class="theme-green section-openings">
+<body class="theme-escaque section-openings">
   <!-- Barra Superior Unificada: Marca • Navegação Principal • Perfil • Controles -->
   <header class="topbar">
     <div class="topbar__inner">
       <div class="topbar__left">
-        <div class="brand">
+        <div class="brand" title="Escaque — Ateliê Pessoal de Xadrez">
           <span class="brand__logo" aria-hidden="true">
-            <img src="img/chesspieces/wN.svg" alt="" class="brand__logo-img" />
+            <img src="img/brand-mark.svg" alt="" class="brand__logo-img" />
           </span>
           <div class="brand__text">
-            <h1 class="brand__title">Estudo de Xadrez</h1>
-            <span class="brand__subtitle">Estúdio Pessoal</span>
+            <h1 class="brand__title">ESCAQUE</h1>
+            <span class="brand__subtitle">Ateliê Tático</span>
           </div>
         </div>
         <button id="btnMobileMenuPill" type="button" class="mobile-menu-pill" aria-label="Abrir lista da aba atual">
@@ -78,6 +81,9 @@
         <div id="chesscomProfile" class="topbar__profile" aria-label="Perfil do Chess.com de miguelmendessi"></div>
 
         <div class="topbar__actions">
+          <button id="btnToggleZen" class="icon-toggle icon-toggle--icononly" type="button" title="Modo Foco / Zen (Z) — oculta painéis laterais para concentrar só no tabuleiro" aria-label="Alternar Modo Foco">
+            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
           <button id="btnToggleSound" class="icon-toggle icon-toggle--icononly is-active" type="button" title="Ativar ou silenciar sons dos lances" aria-label="Alternar sons">
             <span id="topSoundIcon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
           </button>
@@ -109,6 +115,10 @@
 
   <!-- Grade Principal Widescreen (adapta-se automaticamente ao modo selecionado no topo) -->
   <main class="studio-layout">
+    <button id="btnExitZenFloat" type="button" class="zen-exit-pill" hidden title="Sair do Modo Foco (Z ou Esc)">
+      <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <span>Sair do Modo Foco</span>
+    </button>
     <!-- Botão discreto na borda esquerda para reabrir o Histórico durante a Revisão em foco -->
     <button id="btnToggleReviewHistory" type="button" class="review-history-edge-btn" hidden title="Abrir histórico de partidas" aria-label="Abrir histórico de partidas">
       <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -648,6 +658,10 @@
                       <span class="match-hud-toggle__dot"></span>
                       <span>Casas</span>
                     </button>
+                    <button id="btnHudToggleXray" type="button" class="match-hud-toggle" aria-pressed="false" title="Raio-X Tático (X): destaca peças penduradas sem defesa e peças soltas do adversário">
+                      <span class="match-hud-toggle__dot"></span>
+                      <span>Raio-X</span>
+                    </button>
                   </div>
                 </div>
 
@@ -677,6 +691,39 @@
               <h3 class="promotion-dialog__title">Promover peão para:</h3>
               <div id="promotionChoices" class="promotion-choices"></div>
               <button id="btnCancelPromotion" type="button" class="btn btn--ghost btn--sm">Cancelar</button>
+            </div>
+          </div>
+
+          <!-- Resumo Exclusivo Pós-Partida (Escaque) -->
+          <div id="gameOverOverlay" class="gameover-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+            <div class="gameover-card">
+              <div class="gameover-card__crest" id="gameOverCrest" aria-hidden="true">
+                <img src="img/brand-mark.svg" alt="" />
+              </div>
+              <span id="gameOverBadge" class="gameover-card__badge">Partida Encerrada</span>
+              <h3 id="gameOverTitle" class="gameover-card__title">Xeque-Mate!</h3>
+              <p id="gameOverSub" class="gameover-card__sub">Vitória confirmada no tabuleiro.</p>
+              <div class="gameover-card__metrics">
+                <div class="gameover-metric">
+                  <span class="gameover-metric__lbl">Sua Precisão</span>
+                  <strong id="gameOverUserAcc" class="gameover-metric__val">—</strong>
+                </div>
+                <div class="gameover-metric">
+                  <span class="gameover-metric__lbl">Lances</span>
+                  <strong id="gameOverMoves" class="gameover-metric__val">0</strong>
+                </div>
+                <div class="gameover-metric">
+                  <span class="gameover-metric__lbl">Oponente</span>
+                  <strong id="gameOverOppAcc" class="gameover-metric__val">—</strong>
+                </div>
+              </div>
+              <div class="gameover-card__actions">
+                <button id="btnGameOverReview" type="button" class="btn btn--primary btn--md btn--full">Revisar partida agora</button>
+                <div class="gameover-card__row">
+                  <button id="btnGameOverRematch" type="button" class="btn btn--secondary btn--sm">Nova partida</button>
+                  <button id="btnGameOverClose" type="button" class="btn btn--ghost btn--sm">Ver tabuleiro</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -732,6 +779,10 @@
             <span id="matchHudSummaryText">Estudo Livre</span>
           </button>
           <div class="board-quick-tools">
+            <button id="btnToggleXray" type="button" class="btn btn--secondary btn--xs xray-toggle-btn" title="Raio-X Tático (X): destaca peças sem defesa em perigo e peças soltas do adversário" aria-pressed="false">
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+              <span>Raio-X</span>
+            </button>
             <button id="btnUndo" type="button" class="btn btn--secondary btn--xs" title="Desfazer último lance">Desfazer</button>
             <button id="btnRedo" type="button" class="btn btn--secondary btn--xs" title="Refazer lance desfeito" disabled>Refazer</button>
             <button id="btnFlip" type="button" class="btn btn--secondary btn--xs" title="Inverter tabuleiro (F)">Virar</button>
@@ -746,9 +797,9 @@
 
       <!-- Barra enxuta e intuitiva exibida abaixo do tabuleiro no modo Lições -->
       <div id="courseBoardBar" class="course-board-bar" aria-label="Controles da lição">
-        <button id="btnCourseBoardHint" type="button" class="btn btn--gold btn--md"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg> Ver Dica no Tabuleiro</button>
-        <button id="btnCourseBoardReset" type="button" class="btn btn--secondary btn--md">Reiniciar Posição</button>
-        <button id="btnCourseBoardFlip" type="button" class="btn btn--secondary btn--md">Virar Tabuleiro</button>
+        <button id="btnCourseBoardHint" type="button" class="btn btn--gold btn--md"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg> Ver Dica</button>
+        <button id="btnCourseBoardReset" type="button" class="btn btn--secondary btn--md">Reiniciar</button>
+        <button id="btnCourseBoardFlip" type="button" class="btn btn--secondary btn--md">Virar</button>
       </div>
 
       <!-- Barra enxuta exibida abaixo do tabuleiro no modo Puzzles -->
@@ -779,7 +830,7 @@
         <select id="crVariationSelect" class="chessreps-var-select" aria-label="Escolher variação da abertura"></select>
 
         <div class="chessreps-bubble-row">
-          <div class="chessreps-avatar" aria-hidden="true"><img src="img/chesspieces/wN.svg" alt="" class="chessreps-avatar__img" /></div>
+          <div class="chessreps-avatar" aria-hidden="true"><img src="img/brand-mark.svg" alt="" class="chessreps-avatar__img" /></div>
           <div id="crBubble" class="chessreps-bubble">
             <p id="crBubbleText" class="chessreps-bubble__text"></p>
             <p id="crBubbleCta" class="chessreps-bubble__cta"></p>
@@ -1496,17 +1547,29 @@
             <div class="settings-card">
               <div class="settings-card__label">Tabuleiro</div>
               <div class="settings-choice-row settings-choice-row--board">
+                <button type="button" class="choice-tile is-selected" data-board-theme="theme-escaque">
+                  <span class="board-swatch board-swatch--escaque"></span>
+                  <strong>Escaque</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-theme="theme-walnut">
+                  <span class="board-swatch board-swatch--walnut"></span>
+                  <strong>Nogueira</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-theme="theme-green">
+                  <span class="board-swatch board-swatch--green"></span>
+                  <strong>Verde</strong>
+                </button>
+                <button type="button" class="choice-tile" data-board-theme="theme-emerald">
+                  <span class="board-swatch board-swatch--emerald"></span>
+                  <strong>Esmeralda</strong>
+                </button>
                 <button type="button" class="choice-tile" data-board-theme="theme-default">
                   <span class="board-swatch board-swatch--default"></span>
-                  <strong>Padrão</strong>
+                  <strong>Clássico</strong>
                 </button>
                 <button type="button" class="choice-tile" data-board-theme="theme-lichess">
                   <span class="board-swatch board-swatch--lichess"></span>
                   <strong>Lichess</strong>
-                </button>
-                <button type="button" class="choice-tile is-selected" data-board-theme="theme-green">
-                  <span class="board-swatch board-swatch--green"></span>
-                  <strong>Verde</strong>
                 </button>
                 <button type="button" class="choice-tile" data-board-theme="theme-blue">
                   <span class="board-swatch board-swatch--blue"></span>
@@ -1514,7 +1577,7 @@
                 </button>
                 <button type="button" class="choice-tile" data-board-theme="theme-darkblue">
                   <span class="board-swatch board-swatch--darkblue"></span>
-                  <strong>Azul Escuro</strong>
+                  <strong>Noite</strong>
                 </button>
               </div>
             </div>

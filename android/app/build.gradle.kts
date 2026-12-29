@@ -95,6 +95,7 @@ val syncWebAssets by tasks.registering {
             from(webRootDir)
             include(
                 "index.html",
+                "manifest.webmanifest",
                 "version.json",
                 "css/**",
                 "js/**",
@@ -107,7 +108,7 @@ val syncWebAssets by tasks.registering {
         // Injeta versao, build e repositorio GitHub automaticamente no version.json empacotado
         val packagedVersionFile = File(targetDir, "version.json")
         val updatedMeta = LinkedHashMap<String, Any>()
-        updatedMeta["appName"] = parsedMeta["appName"]?.toString() ?: "Estudo de Xadrez"
+        updatedMeta["appName"] = parsedMeta["appName"]?.toString() ?: "Escaque"
         updatedMeta["version"] = resolvedVersionName
         updatedMeta["versionCode"] = resolvedVersionCode
         updatedMeta["githubRepo"] = resolvedGithubRepo

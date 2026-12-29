@@ -165,16 +165,11 @@
   }
 
   function buildRefreshButtonHtml(isLoading) {
-    var chartSvg = global.UiIcons ? global.UiIcons.svg('chart', 14) : '';
-    var refSvg = global.UiIcons ? global.UiIcons.svg('refresh', 14, 'refresh-icon') : '';
+    var refSvg = global.UiIcons ? global.UiIcons.svg('refresh', 13, 'refresh-icon') : '';
     return (
       '<div class="profile-card-actions">' +
-        '<button type="button" id="btnOpenProfileHub" class="profile-hub-btn" title="Abrir estatísticas dos últimos 25 jogos, afinidade com GMs e evolução de aberturas">' +
-          chartSvg +
-          '<span>Perfil</span>' +
-        '</button>' +
         '<button type="button" id="btnRefreshProfile" class="profile-refresh-btn' + (isLoading ? ' is-loading' : '') + '" ' +
-          'title="' + (isLoading ? 'Atualizando dados do Chess.com...' : 'Atualizar perfil, Elo e histórico de partidas do Chess.com') + '" ' +
+          'title="' + (isLoading ? 'Atualizando dados do Chess.com...' : 'Sincronizar Elo e partidas do Chess.com') + '" ' +
           'aria-label="Atualizar Chess.com"' + (isLoading ? ' disabled' : '') + '>' +
           refSvg +
         '</button>' +
@@ -191,19 +186,28 @@
         refreshAll(true);
       });
     }
-    var hubBtn = syncState.container.querySelector('#btnOpenProfileHub');
-    if (hubBtn) {
-      hubBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
+    var cardTrigger = syncState.container.querySelector('.profile-card__open-btn');
+    if (cardTrigger) {
+      cardTrigger.addEventListener('click', function () {
         if (syncState.onOpenProfileDashboard) syncState.onOpenProfileDashboard();
       });
     }
-    var avatarTrigger = syncState.container.querySelector('.profile-avatar-trigger');
-    if (avatarTrigger) {
-      avatarTrigger.addEventListener('click', function () {
-        if (syncState.onOpenProfileDashboard) syncState.onOpenProfileDashboard();
-      });
+  }
+
+  function pickTopRatingPill(stats) {
+    if (!stats || typeof stats !== 'object') return '';
+    var order = [
+      { key: 'chess_rapid', label: 'Ráp' },
+      { key: 'chess_blitz', label: 'Blitz' },
+      { key: 'chess_bullet', label: 'Bullet' }
+    ];
+    for (var i = 0; i < order.length; i++) {
+      var cat = stats[order[i].key];
+      if (cat && cat.last && typeof cat.last.rating === 'number') {
+        return '<span class="profile-elo-chip">' + order[i].label + ' <strong>' + cat.last.rating + '</strong></span>';
+      }
     }
+    return '<span class="profile-elo-chip profile-elo-chip--muted">Perfil</span>';
   }
 
   function renderProfileBlock() {
@@ -213,67 +217,24 @@
     var profile = syncState.profile;
     var stats = syncState.stats;
     var isLoading = syncState.loading;
-
-    if (!profile && !stats) {
-      container.innerHTML =
-        '<div class="profile-card profile-card--minimal">' +
-          '<button type="button" class="profile-avatar-trigger" title="Clique para abrir seu Painel de Desempenho & Evolução">' +
-            '<div class="profile-avatar profile-avatar--fallback" aria-hidden="true">' + USERNAME.charAt(0).toUpperCase() + '</div>' +
-          '</button>' +
-          '<div class="profile-meta">' +
-            '<div class="profile-top-row">' +
-              '<a class="profile-username-link" href="' + PROFILE_URL + '" target="_blank" rel="noopener noreferrer">' +
-                USERNAME + ' <span class="profile-ext-icon">↗</span>' +
-              '</a>' +
-              '<span class="profile-platform-badge">chess.com</span>' +
-            '</div>' +
-            '<a class="profile-link" href="' + PROFILE_URL + '" target="_blank" rel="noopener noreferrer">' +
-              'chess.com/member/' + USERNAME + ' ↗' +
-            '</a>' +
-          '</div>' +
-          buildRefreshButtonHtml(isLoading) +
-        '</div>';
-      bindProfileRefreshClick();
-      return;
-    }
-
     var displayName = (profile && profile.username) || USERNAME;
-    var titleBadge = profile && profile.title
-      ? '<span class="profile-title-badge">' + escapeHtml(profile.title) + '</span>'
-      : '';
-    var leagueBadge = profile && profile.league
-      ? '<span class="profile-league-badge">' + escapeHtml(profile.league) + '</span>'
-      : '';
-    var updatedBadge = syncState.lastUpdated
-      ? '<span class="profile-sync-time" title="Última sincronização com o Chess.com">• ' + formatTimeHHMM(syncState.lastUpdated) + '</span>'
-      : '';
 
     var avatarHtml = profile && profile.avatar
       ? '<img class="profile-avatar" src="' + escapeHtml(profile.avatar) + '" alt="Avatar de ' + escapeHtml(displayName) + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
         '<div class="profile-avatar profile-avatar--fallback" style="display:none" aria-hidden="true">' + escapeHtml(displayName.charAt(0).toUpperCase()) + '</div>'
       : '<div class="profile-avatar profile-avatar--fallback" aria-hidden="true">' + escapeHtml(displayName.charAt(0).toUpperCase()) + '</div>';
 
-    var ratingsHtml = formatRatingPills(stats);
+    var compactRating = pickTopRatingPill(stats);
 
     container.innerHTML =
-      '<div class="profile-card">' +
-        '<button type="button" class="profile-avatar-trigger" title="Clique para abrir seu Painel de Desempenho, Estatísticas e Evolução">' +
+      '<div class="profile-card profile-card--compact">' +
+        '<button type="button" class="profile-card__open-btn" title="Abrir Painel de Perfil, Estatísticas dos últimos 25 jogos e Evolução">' +
           avatarHtml +
+          '<span class="profile-compact-meta">' +
+            '<strong class="profile-compact-name">' + escapeHtml(displayName) + '</strong>' +
+            compactRating +
+          '</span>' +
         '</button>' +
-        '<div class="profile-meta">' +
-          '<div class="profile-top-row">' +
-            titleBadge +
-            '<a class="profile-username-link" href="' + PROFILE_URL + '" target="_blank" rel="noopener noreferrer" title="Abrir perfil de ' + escapeHtml(displayName) + ' no Chess.com">' +
-              escapeHtml(displayName) +
-              ' <span class="profile-ext-icon">↗</span>' +
-            '</a>' +
-            leagueBadge +
-            updatedBadge +
-          '</div>' +
-          (ratingsHtml
-            ? '<div class="profile-ratings">' + ratingsHtml + '</div>'
-            : '<a class="profile-link" href="' + PROFILE_URL + '" target="_blank" rel="noopener noreferrer">chess.com/member/' + USERNAME + ' ↗</a>') +
-        '</div>' +
         buildRefreshButtonHtml(isLoading) +
       '</div>';
 

@@ -4,25 +4,26 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Pedestal dourado -->
+    <!-- Coroa-Torre Escaque em latão dourado -->
     <path
-        android:fillColor="#C8A258"
-        android:pathData="M31,77 L77,77 L79,83 L29,83 Z" />
+        android:fillColor="#E3BC67"
+        android:pathData="M36,41 L36,33 L43,33 L43,37.5 L49.5,37.5 L49.5,31.5 L58.5,31.5 L58.5,37.5 L65,37.5 L65,33 L72,33 L72,41 L67.5,47 L40.5,47 Z" />
+    <!-- Corpo marfim esculpido -->
     <path
-        android:fillColor="#E7C87E"
-        android:pathData="M34,72 L74,72 L76,77 L32,77 Z" />
-    <!-- Silhueta classica do Cavalo de Xadrez -->
+        android:fillColor="#F5EFE0"
+        android:pathData="M42.5,49.5 L65.5,49.5 L67.5,72 L40.5,72 Z" />
+    <!-- Diamante-escaque gravado no centro -->
     <path
-        android:fillColor="#F4EFE2"
-        android:strokeColor="#1D232D"
-        android:strokeWidth="1.6"
-        android:pathData="M37,72 C37,61 44,54 49,49 C44,49 38,51 35,53 C32,51 31,47 34,43 L44,31 C45,27 48,24 52,24 L54,28 C58,28 64,31 68,38 C72,45 73,58 70,72 Z" />
-    <!-- Crina dourada -->
+        android:fillColor="#11151E"
+        android:pathData="M54,54 L59.5,60.8 L54,67.5 L48.5,60.8 Z" />
     <path
-        android:fillColor="#C8A258"
-        android:pathData="M55,29 C61,30 67,36 70,45 C72,53 72,62 69,72 L64,72 C66,62 66,53 64,45 C62,38 58,33 54,31 Z" />
-    <!-- Olho do Cavalo -->
+        android:fillColor="#E3BC67"
+        android:pathData="M54,56.8 L57,60.8 L54,64.8 L51,60.8 Z" />
+    <!-- Pedestal forjado em latão -->
     <path
-        android:fillColor="#141820"
-        android:pathData="M47,36 C48.4,36 49.5,37.1 49.5,38.5 C49.5,39.9 48.4,41 47,41 C45.6,41 44.5,39.9 44.5,38.5 C44.5,37.1 45.6,36 47,36 Z" />
+        android:fillColor="#D4A749"
+        android:pathData="M36,74.5 L72,74.5 L74.5,80.5 L33.5,80.5 Z" />
+    <path
+        android:fillColor="#F3D68A"
+        android:pathData="M40,82.5 L68,82.5 L68,85.2 L40,85.2 Z" />
 </vector>
