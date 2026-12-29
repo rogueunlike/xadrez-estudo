@@ -1434,7 +1434,7 @@
 
   function buildGeminiSystemPrompt(ctx) {
     var lines = [
-      'Você é um treinador de xadrez brasileiro de nível Grande Mestre integrado a um estúdio pessoal de estudo de xadrez.',
+      'Você é um treinador de xadrez brasileiro de nível Grande Mestre integrado ao Escaque, um ateliê pessoal exclusivo de xadrez.',
       'REGRAS OBRIGATÓRIAS:',
       '1. Responda SEMPRE em português brasileiro claro, direto, prático e tecnicamente preciso.',
       '2. Use notação algébrica em português (C=Cavalo, B=Bispo, T=Torre, D=Dama, R=Rei; ex.: `1.d4 d5 2.c4 c6`, `Cf3`, `Bf5`, `O-O`). Coloque sequências de lances entre crases (`...`).',

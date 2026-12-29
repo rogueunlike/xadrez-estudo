@@ -306,6 +306,9 @@
     dom.btnToggleXray = document.getElementById('btnToggleXray');
     dom.btnToggleZen = document.getElementById('btnToggleZen');
     dom.btnExitZenFloat = document.getElementById('btnExitZenFloat');
+    dom.btnOpenShortcuts = document.getElementById('btnOpenShortcuts');
+    dom.shortcutsModal = document.getElementById('shortcutsModal');
+    dom.btnCloseShortcuts = document.getElementById('btnCloseShortcuts');
     dom.gameOverOverlay = document.getElementById('gameOverOverlay');
     dom.gameOverBadge = document.getElementById('gameOverBadge');
     dom.gameOverTitle = document.getElementById('gameOverTitle');
@@ -2273,6 +2276,75 @@
     resizeBoardSoon();
   }
 
+  // --- Constância Diária de Treino (Escaque Streak Engine) ---
+  var STREAK_STORAGE_KEY = 'escaque_daily_streak_v1';
+
+  function getTodayDateKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function getYesterdayDateKey() {
+    var d = new Date(Date.now() - 86400000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function loadDailyStreak() {
+    var def = { current: 0, best: 0, todayCount: 0, lastDate: '' };
+    try {
+      var raw = global.localStorage && global.localStorage.getItem(STREAK_STORAGE_KEY);
+      if (!raw) return def;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return def;
+      var today = getTodayDateKey();
+      var yest = getYesterdayDateKey();
+      var cur = parsed.current || 0;
+      var todayCnt = parsed.lastDate === today ? (parsed.todayCount || 0) : 0;
+      if (parsed.lastDate && parsed.lastDate !== today && parsed.lastDate !== yest) {
+        cur = 0;
+      }
+      return {
+        current: cur,
+        best: Math.max(cur, parsed.best || 0),
+        todayCount: todayCnt,
+        lastDate: parsed.lastDate || ''
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function recordDailyTraining() {
+    var st = loadDailyStreak();
+    var today = getTodayDateKey();
+    var yest = getYesterdayDateKey();
+    if (st.lastDate === today) {
+      st.todayCount = (st.todayCount || 0) + 1;
+      if (st.current < 1) st.current = 1;
+    } else if (st.lastDate === yest) {
+      st.current = (st.current || 0) + 1;
+      st.todayCount = 1;
+      st.lastDate = today;
+    } else {
+      st.current = 1;
+      st.todayCount = 1;
+      st.lastDate = today;
+    }
+    if (st.current > st.best) st.best = st.current;
+    try {
+      if (global.localStorage) global.localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(st));
+    } catch (e) { /* ignore */ }
+    return st;
+  }
+
+  function openShortcutsModal() {
+    if (dom.shortcutsModal) dom.shortcutsModal.hidden = false;
+  }
+
+  function closeShortcutsModal() {
+    if (dom.shortcutsModal) dom.shortcutsModal.hidden = true;
+  }
+
   function hideGameOverOverlay() {
     if (dom.gameOverOverlay) dom.gameOverOverlay.hidden = true;
   }
@@ -3056,13 +3128,17 @@
       !state.playback.active;
     dom.coachActions.hidden = !showDeviationActions;
 
-    syncMobileLiveBanner({
+    var bannerOpts = {
       status: status,
       badge: opts.badge || 'Orientação',
       title: opts.title || '',
       message: opts.message || '',
       showDeviationActions: showDeviationActions
-    });
+    };
+    if (typeof opts.bestPillText === 'string') {
+      bannerOpts.bestPillText = opts.bestPillText;
+    }
+    syncMobileLiveBanner(bannerOpts);
   }
 
   // --- Painel de Melhores Lances + Setas SVG (modo Estudo normal e Partida vs IA) ---
@@ -8153,7 +8229,8 @@
         badge: 'Revisão Pronta',
         title: report.openingInfo.name + ' • Precisão ' + formatAccPct(report.userAccuracy),
         message: 'Clique em uma categoria de lance, no gráfico de vantagem ou nos controles abaixo do tabuleiro para inspecionar cada momento.',
-        detectedTag: report.openingInfo.eco || ''
+        detectedTag: report.openingInfo.eco || '',
+        bestPillText: ''
       });
       dom.suggestionsSourceTag.textContent = 'Revisão da Partida';
       dom.suggestionsSourceTag.className = 'source-pill';
@@ -8203,7 +8280,8 @@
         (entry.classification === 'brilliant' ? '!!' : (entry.classification === 'great' ? '!' : '')) +
         (betterHuman ? ' — Melhor: ' + betterHuman.sanPT : ''),
       message: coachMsg,
-      detectedTag: report.openingInfo.shortName
+      detectedTag: report.openingInfo.shortName,
+      bestPillText: betterHuman ? ('Melhor: ' + betterHuman.sanPT) : ''
     });
 
     if (dom.coachRetryBar) {
@@ -9163,6 +9241,7 @@
       if (!state.prefs.seenCourseLessons) state.prefs.seenCourseLessons = {};
       state.prefs.completedCourseLessons[ls.id] = true;
       state.prefs.seenCourseLessons[ls.id] = true;
+      recordDailyTraining();
 
       var nowLevelDone = getCourseLevelProgress(lv).completed;
       var levels = getCourseLevels();
@@ -9331,6 +9410,7 @@
     document.body.classList.add('course-view-hub');
     if (dom.learningHubSection) dom.learningHubSection.hidden = false;
     if (dom.courseWelcomePanel) dom.courseWelcomePanel.hidden = true;
+    syncMobileChrome();
     if (dom.courseLessonPanel) dom.courseLessonPanel.hidden = true;
     if (dom.puzzlePlayPanel) dom.puzzlePlayPanel.hidden = true;
 
@@ -9518,6 +9598,11 @@
         '<div class="lh-puzzles-grid">' + puzzleCardsHtml + '</div>';
     }
 
+    var dailySt = loadDailyStreak();
+    var streakText = dailySt.current > 0
+      ? (dailySt.current + (dailySt.current === 1 ? ' dia' : ' dias') + (dailySt.todayCount > 0 ? ' • ' + dailySt.todayCount + ' hoje' : ''))
+      : 'Comece hoje';
+
     dom.learningHubSection.innerHTML =
       '<div class="lh-shell">' +
         '<header class="lh-header">' +
@@ -9530,6 +9615,7 @@
             '<div class="lh-mini-stat"><span>Lições</span><strong>' + doneLessons + '/' + totalLessons + '</strong></div>' +
             '<div class="lh-mini-stat"><span>Puzzles</span><strong>' + pzCount.done + '/' + pzCount.total + '</strong></div>' +
             '<div class="lh-mini-stat lh-mini-stat--accent"><span>Elo Tático</span><strong>' + pzRating + '</strong></div>' +
+            '<div class="lh-mini-stat lh-mini-stat--streak"><span>Constância</span><strong>' + escapeHtml(streakText) + '</strong></div>' +
           '</div>' +
         '</header>' +
 
@@ -9788,6 +9874,7 @@
     }
 
     renderPuzzleSideList();
+    syncMobileChrome();
     resizeBoardSoon();
   }
 
@@ -9835,6 +9922,7 @@
       }
 
       state.prefs.solvedPuzzles[pz.id] = { solvedAt: Date.now(), clean: cleanSolve };
+      recordDailyTraining();
       savePrefs();
       SoundFX.brilliant();
       if (cleanSolve && !alreadySolved) {
@@ -10435,6 +10523,17 @@
     if (dom.btnExitZenFloat) {
       dom.btnExitZenFloat.addEventListener('click', function () {
         setZenMode(false);
+      });
+    }
+    if (dom.btnOpenShortcuts) {
+      dom.btnOpenShortcuts.addEventListener('click', openShortcutsModal);
+    }
+    if (dom.btnCloseShortcuts) {
+      dom.btnCloseShortcuts.addEventListener('click', closeShortcutsModal);
+    }
+    if (dom.shortcutsModal) {
+      dom.shortcutsModal.addEventListener('click', function (e) {
+        if (e.target === dom.shortcutsModal) closeShortcutsModal();
       });
     }
     if (dom.btnGameOverClose) {
@@ -11408,7 +11507,9 @@
     // Esc fecha o modal de Configurações, painel da partida, setup Eu x IA ou gaveta do Histórico
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if (dom.gameOverOverlay && !dom.gameOverOverlay.hidden) {
+        if (dom.shortcutsModal && !dom.shortcutsModal.hidden) {
+          closeShortcutsModal();
+        } else if (dom.gameOverOverlay && !dom.gameOverOverlay.hidden) {
           hideGameOverOverlay();
         } else if (state.mobileSheet) {
           closeMobileSheets();
@@ -11447,6 +11548,9 @@
         toggleXrayMode();
       } else if (e.key === 'z' || e.key === 'Z') {
         setZenMode(!state.zenMode);
+      } else if (e.key === '?') {
+        if (dom.shortcutsModal && dom.shortcutsModal.hidden) openShortcutsModal();
+        else closeShortcutsModal();
       }
     });
 
@@ -12861,6 +12965,10 @@
 
   // Ponte para o botão Voltar nativo do Android (fecha modais/modos antes de sair do app)
   global.handleAndroidBackPress = function () {
+    if (dom.shortcutsModal && !dom.shortcutsModal.hidden) {
+      closeShortcutsModal();
+      return true;
+    }
     if (dom.gameOverOverlay && !dom.gameOverOverlay.hidden) {
       hideGameOverOverlay();
       return true;

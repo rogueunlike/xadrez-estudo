@@ -84,6 +84,9 @@
           <button id="btnToggleZen" class="icon-toggle icon-toggle--icononly" type="button" title="Modo Foco / Zen (Z) — oculta painéis laterais para concentrar só no tabuleiro" aria-label="Alternar Modo Foco">
             <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
+          <button id="btnOpenShortcuts" class="icon-toggle icon-toggle--icononly" type="button" title="Atalhos e ferramentas exclusivas do Escaque (?)" aria-label="Atalhos e ajuda">
+            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
           <button id="btnToggleSound" class="icon-toggle icon-toggle--icononly is-active" type="button" title="Ativar ou silenciar sons dos lances" aria-label="Alternar sons">
             <span id="topSoundIcon" aria-hidden="true"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
           </button>
@@ -806,7 +809,7 @@
       <div id="puzzleBoardBar" class="puzzle-board-bar" aria-label="Controles do puzzle">
         <button id="btnPuzzleBoardHint" type="button" class="btn btn--gold btn--md">Dica</button>
         <button id="btnPuzzleBoardReset" type="button" class="btn btn--secondary btn--md">Reiniciar</button>
-        <button id="btnPuzzleBoardReveal" type="button" class="btn btn--secondary btn--md">Ver Solução</button>
+        <button id="btnPuzzleBoardReveal" type="button" class="btn btn--secondary btn--md">Solução</button>
         <button id="btnPuzzleBoardNext" type="button" class="btn btn--primary btn--md">Próximo →</button>
       </div>
     </section>
@@ -1788,6 +1791,34 @@
       <span>Chat</span>
     </button>
   </nav>
+
+  <!-- Modal Guia Rápido de Atalhos e Ferramentas Exclusivas Escaque (?) -->
+  <div id="shortcutsModal" class="shortcuts-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="shortcuts-dialog">
+      <div class="shortcuts-head">
+        <div class="shortcuts-brand">
+          <img src="img/brand-mark.svg" alt="" width="28" height="28" />
+          <div>
+            <h2 id="shortcutsTitle">Escaque • Ferramentas &amp; Atalhos</h2>
+            <p>Domine os comandos rápidos do seu ateliê de xadrez</p>
+          </div>
+        </div>
+        <button id="btnCloseShortcuts" type="button" class="settings-close-btn" aria-label="Fechar atalhos">
+          <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcut-row"><kbd>X</kbd><div><strong>Raio-X Tático</strong><small>Acende peças suas penduradas em vermelho (!) e peças soltas do oponente em dourado (★)</small></div></div>
+        <div class="shortcut-row"><kbd>Z</kbd><div><strong>Modo Foco / Zen</strong><small>Oculta barras laterais para jogar ou revisar sem distrações</small></div></div>
+        <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd><div><strong>Navegar Lances</strong><small>Retrocede ou avança lance a lance em demos, partidas e revisões</small></div></div>
+        <div class="shortcut-row"><kbd>Espaço</kbd><div><strong>Reproduzir / Pausar</strong><small>Controla demos de aberturas e replay automático da revisão</small></div></div>
+        <div class="shortcut-row"><kbd>F</kbd><div><strong>Virar Tabuleiro</strong><small>Inverte a perspectiva entre Brancas e Pretas instantaneamente</small></div></div>
+        <div class="shortcut-row"><kbd>Ctrl+V</kbd><div><strong>Ler Print de Partida</strong><small>Cole qualquer captura de tabuleiro de qualquer aba para configurar e analisar</small></div></div>
+        <div class="shortcut-row"><kbd>Dir.</kbd><div><strong>Desenhar Setas Manuais</strong><small>Arraste com o botão direito do mouse sobre o tabuleiro para traçar planos</small></div></div>
+        <div class="shortcut-row"><kbd>Esc</kbd><div><strong>Fechar Painéis</strong><small>Sai do Modo Foco ou fecha qualquer modal/gaveta aberta</small></div></div>
+      </div>
+    </div>
+  </div>
 
   <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
