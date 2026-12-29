@@ -94,8 +94,21 @@
     lastMoveBadge: null, // { square: 'e4', classification: 'best' }
     arrowsEnabled: true,
     soundEnabled: true,
-    xrayEnabled: false, // Raio-X Tático (X): destaca peças penduradas/em perigo e alvos soltos
-    zenMode: false,     // Modo Foco / Zen (Z): colapsa painéis laterais para concentração total
+    xrayEnabled: false,    // Raio-X Tático (X): destaca peças penduradas/em perigo e alvos soltos
+    controlMapEnabled: false, // Mapa de Domínio (C): mostra controle territorial das 64 casas
+    zenMode: false,        // Modo Foco / Zen (Z): colapsa painéis laterais para concentração total
+    clock: {
+      preset: 'none',      // 'none' | '3+2' | '5+0' | '10+0' | '15+10'
+      active: false,
+      running: false,
+      wMs: 0,
+      bMs: 0,
+      incMs: 0,
+      lastTickMs: 0,
+      timerId: null,
+      flagged: false,
+      lastLowBeepSec: -1
+    },
 
     activeLeftTab: 'openings', // 'openings' | 'course' | 'bots' | 'games'
     activeRightTab: 'analysis', // 'analysis' | 'review' | 'basis'
@@ -303,7 +316,11 @@
     dom.btnHudToggleSound = document.getElementById('btnHudToggleSound');
     dom.btnHudToggleCoords = document.getElementById('btnHudToggleCoords');
     dom.btnHudToggleXray = document.getElementById('btnHudToggleXray');
+    dom.btnHudToggleControl = document.getElementById('btnHudToggleControl');
     dom.btnToggleXray = document.getElementById('btnToggleXray');
+    dom.topPlayerClock = document.getElementById('topPlayerClock');
+    dom.bottomPlayerClock = document.getElementById('bottomPlayerClock');
+    dom.setupClockPills = document.getElementById('setupClockPills');
     dom.btnToggleZen = document.getElementById('btnToggleZen');
     dom.btnExitZenFloat = document.getElementById('btnExitZenFloat');
     dom.btnOpenShortcuts = document.getElementById('btnOpenShortcuts');
@@ -1474,6 +1491,7 @@
     state.userSide = targetColor;
 
     setGameMode(targetColor === 'b' ? 'bot-b' : 'bot-w', { silentCoach: true });
+    initMatchClock(state.clock.preset);
     updateBotMatchStatusBar();
     refreshBoardSquareStates();
     updatePlayerStrips();
@@ -1523,6 +1541,7 @@
     }
 
     setGameMode(targetColor === 'b' ? 'bot-b' : 'bot-w', { silentCoach: true });
+    initMatchClock(state.clock.preset);
     updateBotMatchStatusBar();
     refreshBoardSquareStates();
     updatePlayerStrips();
@@ -1852,6 +1871,10 @@
       dom.btnHudToggleXray.classList.toggle('is-on', !!state.xrayEnabled);
       dom.btnHudToggleXray.setAttribute('aria-pressed', String(!!state.xrayEnabled));
     }
+    if (dom.btnHudToggleControl) {
+      dom.btnHudToggleControl.classList.toggle('is-on', !!state.controlMapEnabled);
+      dom.btnHudToggleControl.setAttribute('aria-pressed', String(!!state.controlMapEnabled));
+    }
     if (dom.btnToggleXray) {
       dom.btnToggleXray.classList.toggle('is-active', !!state.xrayEnabled);
       dom.btnToggleXray.setAttribute('aria-pressed', String(!!state.xrayEnabled));
@@ -2169,6 +2192,218 @@
     }
   }
 
+  // --- Relógio Real de Torneio nas Partidas vs IA (3+2, 5+0, 10+0, 15+10) ---
+  var CLOCK_PRESETS = {
+    'none': null,
+    '3+2': { baseMs: 3 * 60 * 1000, incMs: 2000, label: '3+2' },
+    '5+0': { baseMs: 5 * 60 * 1000, incMs: 0, label: '5+0' },
+    '10+0': { baseMs: 10 * 60 * 1000, incMs: 0, label: '10+0' },
+    '15+10': { baseMs: 15 * 60 * 1000, incMs: 10000, label: '15+10' }
+  };
+
+  function formatClockMs(ms) {
+    var clamped = Math.max(0, Math.ceil(ms / 100) * 100);
+    var totalSec = Math.floor(clamped / 1000);
+    var mins = Math.floor(totalSec / 60);
+    var secs = totalSec % 60;
+    if (clamped < 20000) {
+      var tenths = Math.floor((clamped % 1000) / 100);
+      return mins + ':' + String(secs).padStart(2, '0') + '.' + tenths;
+    }
+    return mins + ':' + String(secs).padStart(2, '0');
+  }
+
+  function stopMatchClock(hideClocks) {
+    if (state.clock.timerId) {
+      clearInterval(state.clock.timerId);
+      state.clock.timerId = null;
+    }
+    state.clock.running = false;
+    if (hideClocks) {
+      state.clock.active = false;
+      state.clock.flagged = false;
+    }
+    renderMatchClocks();
+  }
+
+  function renderMatchClocks() {
+    if (!dom.topPlayerClock || !dom.bottomPlayerClock) return;
+    var isBotMode = state.mode === 'bot-w' || state.mode === 'bot-b';
+    var show = state.clock.active && isBotMode && !state.review.active && !state.course.active && !state.puzzle.active;
+    dom.topPlayerClock.hidden = !show;
+    dom.bottomPlayerClock.hidden = !show;
+    if (!show) return;
+
+    var topColor = state.orientation === 'white' ? 'b' : 'w';
+    var bottomColor = state.orientation === 'white' ? 'w' : 'b';
+    var topMs = topColor === 'w' ? state.clock.wMs : state.clock.bMs;
+    var botMs = bottomColor === 'w' ? state.clock.wMs : state.clock.bMs;
+    var turn = state.game ? state.game.turn() : 'w';
+    var liveTick = state.clock.running && !state.clock.flagged;
+
+    dom.topPlayerClock.textContent = formatClockMs(topMs);
+    dom.bottomPlayerClock.textContent = formatClockMs(botMs);
+
+    dom.topPlayerClock.className = 'match-clock' +
+      (liveTick && turn === topColor ? ' is-running' : '') +
+      (topMs <= 20000 ? ' is-low' : '');
+    dom.bottomPlayerClock.className = 'match-clock' +
+      (liveTick && turn === bottomColor ? ' is-running' : '') +
+      (botMs <= 20000 ? ' is-low' : '');
+  }
+
+  function tickMatchClock() {
+    if (!state.clock.active || !state.clock.running || state.clock.flagged) return;
+    var isBotMode = state.mode === 'bot-w' || state.mode === 'bot-b';
+    if (!isBotMode || state.review.active || state.course.active || state.puzzle.active) {
+      stopMatchClock(true);
+      return;
+    }
+    if (state.matchHudOpen || (dom.settingsModal && !dom.settingsModal.hidden) || (dom.shortcutsModal && !dom.shortcutsModal.hidden)) {
+      state.clock.lastTickMs = Date.now();
+      return;
+    }
+    var now = Date.now();
+    var delta = Math.max(0, Math.min(1000, now - (state.clock.lastTickMs || now)));
+    state.clock.lastTickMs = now;
+
+    var turn = state.game.turn();
+    if (turn === 'w') state.clock.wMs = Math.max(0, state.clock.wMs - delta);
+    else state.clock.bMs = Math.max(0, state.clock.bMs - delta);
+
+    var rem = turn === 'w' ? state.clock.wMs : state.clock.bMs;
+    var userColor = getActiveUserSideColor();
+    if (turn === userColor && rem > 0 && rem <= 10000) {
+      var secNow = Math.ceil(rem / 1000);
+      if (secNow !== state.clock.lastLowBeepSec) {
+        state.clock.lastLowBeepSec = secNow;
+        SoundFX.move();
+      }
+    }
+
+    renderMatchClocks();
+
+    if (rem <= 0) {
+      state.clock.flagged = true;
+      stopMatchClock(false);
+      clearTimeout(state.botTimer);
+      SoundFX.gameOver();
+      var loserIsUser = turn === userColor;
+      var activeBot = getSelectedBotProfile();
+      var titleText = loserIsUser
+        ? ('Tempo esgotado — ' + activeBot.shortName + ' venceu')
+        : ('Você venceu ' + activeBot.shortName + ' no tempo!');
+      setCoachCard({
+        status: loserIsUser ? 'mistake' : 'best',
+        badge: 'Tempo Esgotado',
+        title: titleText,
+        message: 'A bandeira caiu no relógio. Revise a partida para analisar onde gastou tempo ou deixou escapar vantagens.'
+      });
+      showGameOverOverlay({
+        badge: loserIsUser ? 'Derrota por Tempo' : 'Vitória no Tempo',
+        tone: loserIsUser ? 'loss' : 'win',
+        title: titleText,
+        sub: 'Controle de tempo ' + (CLOCK_PRESETS[state.clock.preset] ? CLOCK_PRESETS[state.clock.preset].label : '') + ' encerrado no relógio.'
+      });
+    }
+  }
+
+  function initMatchClock(presetKey) {
+    stopMatchClock(true);
+    var cfg = CLOCK_PRESETS[presetKey];
+    if (!cfg) return;
+    state.clock.active = true;
+    state.clock.running = true;
+    state.clock.flagged = false;
+    state.clock.wMs = cfg.baseMs;
+    state.clock.bMs = cfg.baseMs;
+    state.clock.incMs = cfg.incMs;
+    state.clock.lastTickMs = Date.now();
+    state.clock.lastLowBeepSec = -1;
+    state.clock.timerId = setInterval(tickMatchClock, 100);
+    renderMatchClocks();
+  }
+
+  function applyClockIncrementFor(movedColor) {
+    if (!state.clock.active || !state.clock.running || state.clock.flagged) return;
+    if (state.clock.incMs > 0) {
+      if (movedColor === 'w') state.clock.wMs += state.clock.incMs;
+      else state.clock.bMs += state.clock.incMs;
+    }
+    state.clock.lastTickMs = Date.now();
+    renderMatchClocks();
+  }
+
+  // --- Mapa de Domínio Territorial das 64 Casas (Escaque exclusivo — atalho C) ---
+  function computeSquareControlMap() {
+    var map = {};
+    if (!state.game) return map;
+    var grid = state.game.board();
+    var files = 'abcdefgh';
+
+    function countHits(tr, tc, byColor) {
+      var cnt = 0;
+      var pRow = byColor === 'w' ? tr + 1 : tr - 1;
+      if (pRow >= 0 && pRow < 8) {
+        if (tc - 1 >= 0 && grid[pRow][tc - 1] && grid[pRow][tc - 1].color === byColor && grid[pRow][tc - 1].type === 'p') cnt++;
+        if (tc + 1 < 8 && grid[pRow][tc + 1] && grid[pRow][tc + 1].color === byColor && grid[pRow][tc + 1].type === 'p') cnt++;
+      }
+      var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (var k = 0; k < kn.length; k++) {
+        var nr = tr + kn[k][0], nc = tc + kn[k][1];
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] && grid[nr][nc].color === byColor && grid[nr][nc].type === 'n') cnt++;
+      }
+      for (var dr = -1; dr <= 1; dr++) {
+        for (var dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          var kr = tr + dr, kc = tc + dc;
+          if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8 && grid[kr][kc] && grid[kr][kc].color === byColor && grid[kr][kc].type === 'k') cnt++;
+        }
+      }
+      var rays = [
+        [-1, 0, 'r'], [1, 0, 'r'], [0, -1, 'r'], [0, 1, 'r'],
+        [-1, -1, 'b'], [-1, 1, 'b'], [1, -1, 'b'], [1, 1, 'b']
+      ];
+      for (var d = 0; d < rays.length; d++) {
+        var rr = tr + rays[d][0], cc = tc + rays[d][1], req = rays[d][2];
+        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+          var sp = grid[rr][cc];
+          if (sp) {
+            if (sp.color === byColor && (sp.type === req || sp.type === 'q')) cnt++;
+            break;
+          }
+          rr += rays[d][0];
+          cc += rays[d][1];
+        }
+      }
+      return cnt;
+    }
+
+    var myColor = getActiveUserSideColor();
+    var oppColor = myColor === 'w' ? 'b' : 'w';
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var mine = countHits(r, c, myColor);
+        var theirs = countHits(r, c, oppColor);
+        if (mine === 0 && theirs === 0) continue;
+        var sq = files[c] + (8 - r);
+        if (mine > theirs) map[sq] = (mine - theirs >= 2) ? 'mine-strong' : 'mine';
+        else if (theirs > mine) map[sq] = (theirs - mine >= 2) ? 'opp-strong' : 'opp';
+        else if (mine >= 2) map[sq] = 'contested';
+      }
+    }
+    return map;
+  }
+
+  function toggleControlMap(forceState) {
+    state.controlMapEnabled = typeof forceState === 'boolean' ? forceState : !state.controlMapEnabled;
+    syncMatchHudUI();
+    refreshBoardSquareStates();
+    showToast(state.controlMapEnabled
+      ? 'Mapa de Domínio ativo (dourado = seu controle • carmesim = controle adversário).'
+      : 'Mapa de Domínio desativado.');
+  }
+
   // --- Raio-X Tático (Escaque exclusivo): detecta peças penduradas e alvos vulneráveis ---
   function computeTacticalXray() {
     var result = { danger: [], target: [] };
@@ -2371,7 +2606,7 @@
     ensureSquareCoordLabels();
     var allSq = dom.chessboard.querySelectorAll('.square-55d63');
     for (var i = 0; i < allSq.length; i++) {
-      allSq[i].classList.remove('sq-last-move', 'sq-in-check', 'sq-right-mark', 'sq-path-from', 'sq-path-to', 'sq-best-alt-from', 'sq-best-alt-to', 'sq-played-err', 'sq-book-main-from', 'sq-book-main-to', 'sq-xray-danger', 'sq-xray-target');
+      allSq[i].classList.remove('sq-last-move', 'sq-in-check', 'sq-right-mark', 'sq-path-from', 'sq-path-to', 'sq-best-alt-from', 'sq-best-alt-to', 'sq-played-err', 'sq-book-main-from', 'sq-book-main-to', 'sq-xray-danger', 'sq-xray-target', 'sq-ctrl-mine', 'sq-ctrl-mine-strong', 'sq-ctrl-opp', 'sq-ctrl-opp-strong', 'sq-ctrl-contested');
     }
 
     if (state.viewPly > 0 && state.history[state.viewPly - 1] && !state.review.showingBeforeComparison) {
@@ -2459,6 +2694,15 @@
         if (el) el.classList.add('sq-right-mark');
       }
     });
+
+    // Mapa de Domínio Territorial (C): realça sutilmente controle espacial das casas
+    if (state.controlMapEnabled && !state.botSetup.open && !state.matchHudOpen) {
+      var cMap = computeSquareControlMap();
+      Object.keys(cMap).forEach(function (sq) {
+        var cEl = dom.chessboard.querySelector('[data-square="' + sq + '"]');
+        if (cEl) cEl.classList.add('sq-ctrl-' + cMap[sq]);
+      });
+    }
 
     // Raio-X Tático: realça peças penduradas suas (vermelho) e alvos soltos do oponente (dourado)
     if (state.xrayEnabled && !state.botSetup.open && !state.matchHudOpen) {
@@ -2658,6 +2902,7 @@
 
     renderCapturedFor(topColor, dom.topCaptured);
     renderCapturedFor(bottomColor, dom.bottomCaptured);
+    renderMatchClocks();
   }
 
   // --- Histórico de lances (com ícones de classificação durante Revisão!) ---
@@ -3809,6 +4054,7 @@
       hideGameOverOverlay();
       return false;
     }
+    stopMatchClock(false);
     var winnerColor = state.game.turn() === 'w' ? 'b' : 'w';
     var winner = winnerColor === 'w' ? 'Brancas' : 'Pretas';
     var isBotMode = state.mode === 'bot-w' || state.mode === 'bot-b';
@@ -3954,6 +4200,10 @@
     updateMoveHistoryUI();
 
     // Toca o som do lance IMEDIATAMENTE (<1ms) para feedback tátil instantâneo ao soltar a peça!
+    if (state.clock.active && !options.isDemo && !options.isLearnInternal && !options.isLockedAuto) {
+      applyClockIncrementFor(moveRes.color);
+    }
+
     playMoveSound(moveRes, false, false);
 
     // Finalização síncrona leve para Demo, Modo Aprender ou lance automático do Modo Trancado
@@ -5430,12 +5680,14 @@
       : '';
 
     dom.activeOpeningBox.innerHTML =
-      (op.coverImg
-        ? '<div class="active-opening-cover"><img src="' + escapeHtml(op.coverImg) + '" alt="' + escapeHtml(op.name) + '" /></div>'
-        : '') +
-      '<div class="active-opening__header">' +
-        '<h3 class="active-opening__title">' + escapeHtml(op.name) + '</h3>' +
-        '<span class="style-pill">' + escapeHtml(op.eco) + ' • ' + sideText + '</span>' +
+      '<div class="active-opening-hero">' +
+        (op.coverImg
+          ? '<div class="active-opening-thumb"><img src="' + escapeHtml(op.coverImg) + '" alt="' + escapeHtml(op.name) + '" /></div>'
+          : '') +
+        '<div class="active-opening-hero__meta">' +
+          '<h3 class="active-opening__title">' + escapeHtml(op.name) + '</h3>' +
+          '<span class="style-pill">' + escapeHtml(op.eco) + ' • ' + sideText + '</span>' +
+        '</div>' +
       '</div>' +
       cmDetailHtml +
       varTabsHtml +
@@ -8624,6 +8876,9 @@
     opts = opts || {};
     var op = state.selectedOpeningId ? state.engine.getOpening(state.selectedOpeningId) : null;
     var resolvedMode = newMode;
+    if (resolvedMode === 'study') {
+      stopMatchClock(true);
+    }
 
     // Modo inteligente "vs IA": se uma abertura estiver ativa (ex.: Caro-Kann = Pretas),
     // coloca VOCÊ na cor da abertura e a IA na cor CONTRÁRIA (Brancas)!
@@ -10510,6 +10765,22 @@
         toggleXrayMode();
       });
     }
+    if (dom.btnHudToggleControl) {
+      dom.btnHudToggleControl.addEventListener('click', function () {
+        toggleControlMap();
+      });
+    }
+    if (dom.setupClockPills) {
+      dom.setupClockPills.addEventListener('click', function (e) {
+        var cBtn = e.target.closest('[data-setup-clock]');
+        if (!cBtn) return;
+        state.clock.preset = cBtn.getAttribute('data-setup-clock') || 'none';
+        var all = dom.setupClockPills.querySelectorAll('[data-setup-clock]');
+        for (var ci = 0; ci < all.length; ci++) {
+          all[ci].classList.toggle('is-active', all[ci] === cBtn);
+        }
+      });
+    }
     if (dom.btnToggleXray) {
       dom.btnToggleXray.addEventListener('click', function () {
         toggleXrayMode();
@@ -11546,6 +11817,8 @@
         setOrientation(state.orientation === 'white' ? 'black' : 'white');
       } else if (e.key === 'x' || e.key === 'X') {
         toggleXrayMode();
+      } else if (e.key === 'c' || e.key === 'C') {
+        toggleControlMap();
       } else if (e.key === 'z' || e.key === 'Z') {
         setZenMode(!state.zenMode);
       } else if (e.key === '?') {

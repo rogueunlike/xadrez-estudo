@@ -1,7 +1,7 @@
 {
   "appName": "Escaque",
-  "version": "2.1.0",
-  "versionCode": 11,
+  "version": "2.2.0",
+  "versionCode": 12,
   "githubRepo": "rogueunlike/xadrez-estudo",
-  "releaseNotes": "Adiciona Constância Diária (streak automático de treino), Guia Rápido de Atalhos e Ferramentas (?), Revisão ao vivo no banner acima do tabuleiro no celular com indicação do melhor lance, harmonização completa em Obsidiana e Latão na Central de Aprendizado e Puzzles, correção do Modo Zen em telas 800px e remoção de botões duplicados."
+  "releaseNotes": "Adiciona Relógio Real de Torneio nas partidas contra IA (Sem tempo, 3+2, 5+0, 10+0 e 15+10 com incremento Fischer e alerta sonoro de tempo baixo), Mapa de Domínio Territorial das 64 casas (atalho C), cabeçalho compacto da abertura ativa exibindo todas as variações e ações sem rolagem no desktop e ajustes visuais na arena de IAs."
 }

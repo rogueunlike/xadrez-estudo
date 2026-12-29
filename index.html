@@ -434,7 +434,10 @@
           <span class="player-strip__name" id="topPlayerName">Pretas</span>
           <span class="turn-indicator" id="topTurnBadge" hidden>Sua vez</span>
         </div>
-        <div class="captured-strip" id="topCaptured"></div>
+        <div class="player-strip__right">
+          <div class="captured-strip" id="topCaptured"></div>
+          <div id="topPlayerClock" class="match-clock" hidden aria-label="Relógio do adversário">10:00</div>
+        </div>
       </div>
 
       <!-- Termômetro de Precisão ao Vivo (todos os tabuleiros) + Barra de Avaliação + Tabuleiro -->
@@ -517,9 +520,19 @@
                 </div>
               </div>
 
-              <!-- Passo 2: Modo de auxílio durante a partida contra a IA -->
+              <!-- Passo 2: Relógio opcional + Modo de auxílio durante a partida contra a IA -->
               <div id="setupStepFeedback" class="match-setup-step" hidden>
                 <div id="setupChosenColorPill" class="setup-color-pill">Você jogará de Brancas</div>
+                <div class="setup-clock-row" role="group" aria-label="Ritmo do relógio contra a IA">
+                  <span class="setup-clock-row__lbl">Relógio:</span>
+                  <div class="setup-clock-pills" id="setupClockPills">
+                    <button type="button" class="setup-clock-pill is-active" data-setup-clock="none">Sem tempo</button>
+                    <button type="button" class="setup-clock-pill" data-setup-clock="3+2">3+2</button>
+                    <button type="button" class="setup-clock-pill" data-setup-clock="5+0">5+0</button>
+                    <button type="button" class="setup-clock-pill" data-setup-clock="10+0">10+0</button>
+                    <button type="button" class="setup-clock-pill" data-setup-clock="15+10">15+10</button>
+                  </div>
+                </div>
                 <p class="match-setup-question">Escolha o modo de feedback durante a partida:</p>
                 <div class="match-setup-feedback-list">
                   <button type="button" class="setup-feedback-option" data-setup-feedback="arrows">
@@ -665,6 +678,10 @@
                       <span class="match-hud-toggle__dot"></span>
                       <span>Raio-X</span>
                     </button>
+                    <button id="btnHudToggleControl" type="button" class="match-hud-toggle" aria-pressed="false" title="Mapa de Domínio (C): mostra quais casas do tabuleiro você e o adversário controlam">
+                      <span class="match-hud-toggle__dot"></span>
+                      <span>Domínio</span>
+                    </button>
                   </div>
                 </div>
 
@@ -739,7 +756,10 @@
           <span class="player-strip__name" id="bottomPlayerName">Brancas (miguelmendessi)</span>
           <span class="turn-indicator" id="bottomTurnBadge">Sua vez</span>
         </div>
-        <div class="captured-strip" id="bottomCaptured"></div>
+        <div class="player-strip__right">
+          <div class="captured-strip" id="bottomCaptured"></div>
+          <div id="bottomPlayerClock" class="match-clock" hidden aria-label="Seu relógio">10:00</div>
+        </div>
       </div>
 
       <!-- CONTROLADOR UNIFICADO DE DEMO, REPLAY E LANCES (sempre acessível abaixo do tabuleiro) -->
@@ -1809,6 +1829,7 @@
       </div>
       <div class="shortcuts-grid">
         <div class="shortcut-row"><kbd>X</kbd><div><strong>Raio-X Tático</strong><small>Acende peças suas penduradas em vermelho (!) e peças soltas do oponente em dourado (★)</small></div></div>
+        <div class="shortcut-row"><kbd>C</kbd><div><strong>Mapa de Domínio</strong><small>Revela o controle territorial de cada casa (dourado = seu domínio, carmesim = domínio adversário)</small></div></div>
         <div class="shortcut-row"><kbd>Z</kbd><div><strong>Modo Foco / Zen</strong><small>Oculta barras laterais para jogar ou revisar sem distrações</small></div></div>
         <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd><div><strong>Navegar Lances</strong><small>Retrocede ou avança lance a lance em demos, partidas e revisões</small></div></div>
         <div class="shortcut-row"><kbd>Espaço</kbd><div><strong>Reproduzir / Pausar</strong><small>Controla demos de aberturas e replay automático da revisão</small></div></div>
