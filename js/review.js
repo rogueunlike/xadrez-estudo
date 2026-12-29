@@ -248,7 +248,7 @@
     }
 
     var tokens = body.split(' ');
-    var sim = new global.Chess();
+    var sim = headers.FEN ? new global.Chess(headers.FEN) : new global.Chess();
     var moves = [];
 
     for (var i = 0; i < tokens.length; i++) {

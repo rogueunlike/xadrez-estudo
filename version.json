@@ -1,7 +1,7 @@
 {
   "appName": "Escaque",
-  "version": "2.2.0",
-  "versionCode": 12,
+  "version": "2.3.0",
+  "versionCode": 13,
   "githubRepo": "rogueunlike/xadrez-estudo",
-  "releaseNotes": "Adiciona Relógio Real de Torneio nas partidas contra IA (Sem tempo, 3+2, 5+0, 10+0 e 15+10 com incremento Fischer e alerta sonoro de tempo baixo), Mapa de Domínio Territorial das 64 casas (atalho C), cabeçalho compacto da abertura ativa exibindo todas as variações e ações sem rolagem no desktop e ajustes visuais na arena de IAs."
+  "releaseNotes": "Adiciona Linha do Tempo Alternativa ao importar PGN (Explorar PGN imediato ou Revisão da Partida): ao jogar qualquer lance que fuja do PGN importado, o tabuleiro abre automaticamente uma ramificação livre com avaliação e setas ao vivo, divisor visual no histórico e retorno em 1 toque exatamente ao lance onde você parou na partida original."
 }

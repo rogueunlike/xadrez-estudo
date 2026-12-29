@@ -211,6 +211,19 @@
         timer: null
       }
     },
+
+    // Linha do Tempo Alternativa (ramificação livre sobre PGN importado ou Revisão, preservando 100% da original)
+    timeline: {
+      hasOriginal: false,
+      inBranch: false,
+      fromReview: false,
+      originPly: 0,
+      originalHistory: [],
+      originalStartFen: null,
+      originalLabel: '',
+      origNextMoveLabel: '',
+      savedReviewState: null
+    },
     replayTimer: null,
 
     // Estado do Modo Aprender / Praticar (estilo Chessreps)
@@ -354,6 +367,12 @@
     dom.mobileLiveMsg = document.getElementById('mobileLiveMsg');
     dom.btnMobileLiveUndo = document.getElementById('btnMobileLiveUndo');
     dom.btnMobileLiveCorrect = document.getElementById('btnMobileLiveCorrect');
+    dom.btnMobileAltReturn = document.getElementById('btnMobileAltReturn');
+    dom.altTimelineBar = document.getElementById('altTimelineBar');
+    dom.altTimelineSummary = document.getElementById('altTimelineSummary');
+    dom.btnAltTimelineRewind = document.getElementById('btnAltTimelineRewind');
+    dom.btnAltTimelineReturn = document.getElementById('btnAltTimelineReturn');
+    dom.btnLoadPastedPgnDirect = document.getElementById('btnLoadPastedPgnDirect');
     dom.btnMobileOpenDetails = document.getElementById('btnMobileOpenDetails');
     dom.btnMobileSheetDetails = document.getElementById('btnMobileSheetDetails');
     dom.mobileBottomNav = document.getElementById('mobileBottomNav');
@@ -1140,6 +1159,9 @@
     var showDev = !!(opts.showDeviationActions);
     if (dom.btnMobileLiveUndo) dom.btnMobileLiveUndo.hidden = !showDev;
     if (dom.btnMobileLiveCorrect) dom.btnMobileLiveCorrect.hidden = !showDev;
+    if (dom.btnMobileAltReturn) {
+      dom.btnMobileAltReturn.hidden = true;
+    }
 
     if (typeof opts.bestPillText === 'string' && dom.mobileLiveBestPill) {
       dom.mobileLiveBestPill.textContent = opts.bestPillText;
@@ -1386,6 +1408,7 @@
 
     if (state.activeLeftTab !== 'bots') setLeftTab('bots');
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -1411,6 +1434,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     syncModeButtonsUI();
 
     state.botSetup.open = true;
@@ -1496,6 +1522,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     var userSidePt = targetColor === 'b' ? 'Pretas' : 'Brancas';
     var botSidePt = targetColor === 'b' ? 'Brancas' : 'Pretas';
@@ -1523,6 +1552,7 @@
     }
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -1546,6 +1576,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     var op = state.selectedOpeningId ? state.engine.getOpening(state.selectedOpeningId) : null;
     var botSideText = targetColor === 'b' ? 'Brancas' : 'Pretas';
@@ -2799,6 +2832,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     if (state.review.active && state.review.report) {
       renderReviewMoveFocus(state.viewPly);
@@ -2956,14 +2992,30 @@
       return '<span class="move-badge-mini" title="' + escapeHtml(meta.label) + '">' + meta.short + '</span>';
     }
 
+    var branchPly = (state.timeline && state.timeline.inBranch) ? state.timeline.originPly : -1;
+    var renderedBranchDivider = false;
     var rowsHtml = [];
     for (var i = 0; i < total; i += 2) {
       var moveNo = Math.floor(i / 2) + 1;
       var wMove = state.history[i];
       var bMove = state.history[i + 1];
 
-      var wCls = 'move-cell' + (state.viewPly === i + 1 ? ' is-current' : '');
-      var bCls = 'move-cell' + (state.viewPly === i + 2 ? ' is-current' : '');
+      if (branchPly >= 0 && !renderedBranchDivider && (i >= branchPly || i + 1 >= branchPly)) {
+        renderedBranchDivider = true;
+        var origHint = state.timeline.origNextMoveLabel
+          ? (' • Original: ' + state.timeline.origNextMoveLabel)
+          : '';
+        rowsHtml.push(
+          '<div class="move-branch-divider" title="A partir deste ponto você está na Linha do Tempo Alternativa">' +
+            '<span>Desvio • Linha Alternativa' + escapeHtml(origHint) + '</span>' +
+          '</div>'
+        );
+      }
+
+      var wInBranch = branchPly >= 0 && i >= branchPly;
+      var bInBranch = branchPly >= 0 && (i + 1) >= branchPly;
+      var wCls = 'move-cell' + (state.viewPly === i + 1 ? ' is-current' : '') + (wInBranch ? ' is-branch-move' : '');
+      var bCls = 'move-cell' + (state.viewPly === i + 2 ? ' is-current' : '') + (bInBranch ? ' is-branch-move' : '');
 
       rowsHtml.push(
         '<div class="move-row">' +
@@ -2997,6 +3049,9 @@
     }
     updateTransportDeck();
     updateReviewAccuracyThermometer(state.review.active ? state.review.report : null);
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
   }
 
   // ==========================================================================
@@ -3029,6 +3084,21 @@
       ctxLabel = ln ? ln.name : 'Aprender';
       isPlayingNow = false;
       canPlay = false;
+      canStepForward = cur < maxSteps;
+    } else if (state.timeline && state.timeline.inBranch) {
+      cur = state.viewPly;
+      maxSteps = state.history.length;
+      var extraBranchPlies = Math.max(0, state.history.length - state.timeline.originPly);
+      ctxLabel = 'Linha alternativa (+' + extraBranchPlies + ')';
+      isPlayingNow = !!state.replayTimer;
+      canPlay = maxSteps > 0;
+      canStepForward = cur < maxSteps;
+    } else if (state.timeline && state.timeline.hasOriginal && !state.review.active) {
+      cur = state.viewPly;
+      maxSteps = state.history.length;
+      ctxLabel = state.timeline.originalLabel || 'PGN importado';
+      isPlayingNow = !!state.replayTimer;
+      canPlay = maxSteps > 0;
       canStepForward = cur < maxSteps;
     } else if (state.review.active && state.review.report) {
       cur = state.viewPly;
@@ -3295,6 +3365,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     updateAnalysisAndArrows();
 
     if (clamped > 0 && op.steps && op.steps[clamped - 1]) {
@@ -4150,13 +4223,39 @@
     if (!options.isDemo) {
       stopPlayback(false);
     }
-    // Se o usuário mover livremente uma peça durante a revisão, sai da revisão e permite explorar a variante!
-    if (state.review.active && !options.isDemo) {
-      if (state.review.showingBeforeComparison && state.viewPly > 0) {
-        state.viewPly = state.viewPly - 1;
+    // Detecção automática de desvio da partida original (PGN importado ou Revisão) -> Linha do Tempo Alternativa!
+    if (!options.isDemo && !options.isLearnInternal && !options.isLockedAuto) {
+      if (state.review.active && !state.review.retryEntry) {
+        var revForkPly = (state.review.showingBeforeComparison && state.viewPly > 0)
+          ? (state.viewPly - 1)
+          : state.viewPly;
+        var origRevMove = state.history[revForkPly] || null;
+        var matchesOrigRev = !!(
+          origRevMove &&
+          origRevMove.from === moveParams.from &&
+          origRevMove.to === moveParams.to &&
+          (origRevMove.promotion || null) === (moveParams.promotion || null)
+        );
+        if (matchesOrigRev) {
+          loadPositionAtPly(revForkPly + 1, true);
+          showToast('Lance igual ao PGN original.');
+          return origRevMove;
+        }
+        enterAlternativeTimeline(revForkPly, { wasComparingBefore: !!state.review.showingBeforeComparison });
+      } else if (!state.review.active && state.timeline && state.timeline.hasOriginal && !state.timeline.inBranch) {
+        var origPgnMove = state.timeline.originalHistory[state.viewPly] || null;
+        var matchesOrigPgn = !!(
+          origPgnMove &&
+          origPgnMove.from === moveParams.from &&
+          origPgnMove.to === moveParams.to &&
+          (origPgnMove.promotion || null) === (moveParams.promotion || null)
+        );
+        if (matchesOrigPgn) {
+          loadPositionAtPly(state.viewPly + 1, true);
+          return origPgnMove;
+        }
+        enterAlternativeTimeline(state.viewPly, { wasComparingBefore: false });
       }
-      exitGameReview(true);
-      showToast('Explorando variante livremente a partir desta posição.');
     }
     cancelPendingAnalysis();
     clearTimeout(state.botTimer);
@@ -4198,6 +4297,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     // Toca o som do lance IMEDIATAMENTE (<1ms) para feedback tátil instantâneo ao soltar a peça!
     if (state.clock.active && !options.isDemo && !options.isLearnInternal && !options.isLockedAuto) {
@@ -4914,6 +5016,7 @@
     if (!wp) return;
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -4962,6 +5065,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     if (playVsBot) {
       setGameMode('bot-auto', { silentCoach: true });
@@ -5429,6 +5535,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     renderActiveOpeningBox();
 
     var line = lines[nextIdx];
@@ -5820,6 +5929,7 @@
     if (!op) return;
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
@@ -5924,6 +6034,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     updateEvalBar(20);
     updateLearnProgressBar();
 
@@ -6166,6 +6279,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     advanceLearnState();
   }
 
@@ -6302,6 +6418,7 @@
     if (!op) return;
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -6388,6 +6505,7 @@
     if (!op) return;
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -6446,6 +6564,7 @@
     if (!op) return;
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -6476,6 +6595,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     setCoachCard({
       status: 'best',
@@ -6904,6 +7026,299 @@
     updateTransportDeck();
   }
 
+  // ==========================================================================
+  // LINHA DO TEMPO ALTERNATIVA (RAMIFICAÇÃO LIVRE DE PGN IMPORTADO E REVISÃO)
+  // ==========================================================================
+
+  function formatTimelineMoveRef(plyIdx, rec) {
+    if (!rec) return '';
+    var num = Math.floor(plyIdx / 2) + 1;
+    var sep = (plyIdx % 2 === 0) ? '. ' : '... ';
+    return num + sep + (rec.sanPT || rec.san || '');
+  }
+
+  function clearTimelineState() {
+    state.timeline.hasOriginal = false;
+    state.timeline.inBranch = false;
+    state.timeline.fromReview = false;
+    state.timeline.originPly = 0;
+    state.timeline.originalHistory = [];
+    state.timeline.originalStartFen = null;
+    state.timeline.originalLabel = '';
+    state.timeline.origNextMoveLabel = '';
+    state.timeline.savedReviewState = null;
+    syncAltTimelineUI();
+  }
+
+  function registerOriginalTimeline(opts) {
+    opts = opts || {};
+    state.timeline.hasOriginal = true;
+    state.timeline.inBranch = false;
+    state.timeline.fromReview = !!opts.fromReview;
+    state.timeline.originPly = 0;
+    state.timeline.originalHistory = Array.isArray(opts.history) ? opts.history.slice() : state.history.slice();
+    state.timeline.originalStartFen = opts.startFen || state.customStartFen || null;
+    state.timeline.originalLabel = opts.label || 'PGN importado';
+    state.timeline.origNextMoveLabel = '';
+    state.timeline.savedReviewState = null;
+    syncAltTimelineUI();
+  }
+
+  function syncAltTimelineUI() {
+    var tl = state.timeline;
+    var active = !!(tl && tl.inBranch);
+    document.body.classList.toggle('alt-timeline-active', active);
+
+    if (dom.altTimelineBar) {
+      dom.altTimelineBar.hidden = !active;
+    }
+    if (dom.btnMobileAltReturn) {
+      dom.btnMobileAltReturn.hidden = true;
+    }
+    if (!active) return;
+
+    var forkMoveNum = Math.floor(tl.originPly / 2) + 1;
+    var extraPlies = Math.max(0, state.history.length - tl.originPly);
+    var origTxt = tl.origNextMoveLabel ? ('Original: ' + tl.origNextMoveLabel) : ('Após lance ' + Math.ceil(tl.originPly / 2));
+    var exploredTxt = extraPlies > 0
+      ? (' • ' + extraPlies + (extraPlies === 1 ? ' lance novo' : ' lances novos'))
+      : ' • Pronta para explorar';
+
+    if (dom.altTimelineSummary) {
+      dom.altTimelineSummary.textContent = 'Desvio no lance ' + forkMoveNum + ' (' + origTxt + ')' + exploredTxt;
+    }
+    if (dom.btnAltTimelineReturn) {
+      var returnSpot = tl.originPly > 0 ? ('lance ' + Math.ceil(tl.originPly / 2)) : 'início';
+      dom.btnAltTimelineReturn.textContent = '← Voltar à original (' + returnSpot + ')';
+    }
+    if (dom.btnAltTimelineRewind) {
+      dom.btnAltTimelineRewind.disabled = state.viewPly === tl.originPly && state.history.length === tl.originPly;
+    }
+  }
+
+  function enterAlternativeTimeline(forkPly, opts) {
+    opts = opts || {};
+    var fromReview = !!(state.review.active && state.review.report);
+    var origHist = fromReview
+      ? state.history.slice()
+      : (state.timeline.originalHistory && state.timeline.originalHistory.length ? state.timeline.originalHistory.slice() : state.history.slice());
+    var clampedPly = Math.max(0, Math.min(forkPly, origHist.length));
+    var origNextRec = origHist[clampedPly] || null;
+
+    state.timeline.hasOriginal = true;
+    state.timeline.inBranch = true;
+    state.timeline.fromReview = fromReview || state.timeline.fromReview;
+    state.timeline.originPly = clampedPly;
+    state.timeline.originalHistory = origHist;
+    state.timeline.originalStartFen = state.customStartFen || state.timeline.originalStartFen || null;
+    state.timeline.origNextMoveLabel = formatTimelineMoveRef(clampedPly, origNextRec);
+    if (fromReview) {
+      state.timeline.originalLabel = state.review.report
+        ? (state.review.report.whitePlayer + ' vs ' + state.review.report.blackPlayer)
+        : 'Partida em Revisão';
+      state.timeline.savedReviewState = {
+        activeCategory: state.review.activeCategory,
+        categoryIdx: state.review.categoryIdx,
+        subTab: state.review.subTab,
+        wasComparingBefore: !!opts.wasComparingBefore
+      };
+
+      stopReviewAutoPlay();
+      stopMateGuide(false);
+      clearMoveBadgeOnBoard();
+      state.review.active = false;
+      state.review.showingBeforeComparison = false;
+      state.review.retryEntry = null;
+      state.review.retryFeedback = null;
+      setReviewFocusMode(false);
+      setRightTab('analysis');
+      if (dom.coachRetryBar) dom.coachRetryBar.hidden = true;
+    }
+
+    // Posiciona o tabuleiro no ponto exato do desvio preservando o prefixo da partida original
+    state.history = origHist.slice(0, clampedPly);
+    state.viewPly = clampedPly;
+    state.redoStack = [];
+    state.game = state.timeline.originalStartFen ? new global.Chess(state.timeline.originalStartFen) : new global.Chess();
+    for (var i = 0; i < clampedPly; i++) {
+      var hm = state.history[i];
+      state.game.move({ from: hm.from, to: hm.to, promotion: hm.promotion || 'q' });
+    }
+    state.board.position(state.game.fen(), false);
+
+    syncAltTimelineUI();
+    syncMatchHudUI();
+    updatePlayerStrips();
+    updateMoveHistoryUI();
+
+    var forkMoveNum = Math.floor(clampedPly / 2) + 1;
+    showToast('Linha do Tempo Alternativa aberta no lance ' + forkMoveNum + '! Explore livremente e volte à original quando quiser.');
+    setTimeout(function () {
+      if (state.board) {
+        state.board.resize();
+        refreshBoardSquareStates();
+        syncOverlayToBoard();
+      }
+    }, 45);
+  }
+
+  function rewindToBranchOrigin() {
+    if (!state.timeline || !state.timeline.inBranch) return;
+    stopPlayback(false);
+    stopSimpleReplay();
+    clearTimeout(state.botTimer);
+    if (state.mode !== 'study') setGameMode('study');
+
+    var p = state.timeline.originPly;
+    state.history = state.timeline.originalHistory.slice(0, p);
+    state.redoStack = [];
+    loadPositionAtPly(p, true);
+    syncAltTimelineUI();
+    showToast('Voltou ao ponto de bifurcação (lance ' + (Math.floor(p / 2) + 1) + '). Teste outro cenário!');
+  }
+
+  function returnToOriginalTimeline() {
+    if (!state.timeline || !state.timeline.inBranch) return;
+    cancelPendingAnalysis();
+    stopPlayback(false);
+    stopSimpleReplay();
+    clearTimeout(state.botTimer);
+    clearMoveBadgeOnBoard();
+    hideGameOverOverlay();
+    if (state.mode !== 'study') setGameMode('study');
+
+    var originPly = state.timeline.originPly;
+    var wasFromReview = !!(state.timeline.fromReview && state.review.report);
+    var savedRev = state.timeline.savedReviewState || null;
+
+    state.history = state.timeline.originalHistory.slice();
+    state.customStartFen = state.timeline.originalStartFen || null;
+    state.redoStack = [];
+    state.timeline.inBranch = false;
+    state.timeline.savedReviewState = null;
+
+    syncAltTimelineUI();
+
+    if (wasFromReview) {
+      state.review.active = true;
+      state.review.showingBeforeComparison = false;
+      state.review.retryEntry = null;
+      state.review.retryFeedback = null;
+      if (savedRev) {
+        state.review.activeCategory = savedRev.activeCategory || null;
+        state.review.categoryIdx = savedRev.categoryIdx || 0;
+        state.review.subTab = savedRev.subTab || 'summary';
+      }
+      setReviewFocusMode(true);
+      setRightTab('review');
+      if (dom.reviewPanel) dom.reviewPanel.hidden = false;
+      if (dom.reviewResults) dom.reviewResults.hidden = false;
+      setReviewSubTab(state.review.subTab || 'summary');
+
+      if (savedRev && savedRev.wasComparingBefore && originPly < state.history.length) {
+        showMoveComparisonOnBoard(originPly + 1);
+      } else {
+        loadPositionAtPly(originPly, true);
+      }
+      renderReviewAccuracyAndCategoryBar(state.review.report);
+      syncMatchHudUI();
+    } else {
+      loadPositionAtPly(originPly, true);
+      setCoachCard({
+        status: 'good',
+        badge: 'PGN Original',
+        title: 'De volta à partida original (' + (state.timeline.originalLabel || 'PGN importado') + ')',
+        message: 'Você voltou exatamente de onde parou. Avance pelos lances originais ou mova qualquer peça diferente para abrir outra linha do tempo alternativa.'
+      });
+    }
+
+    setTimeout(function () {
+      if (state.board) {
+        state.board.resize();
+        refreshBoardSquareStates();
+        syncOverlayToBoard();
+      }
+    }, 55);
+
+    var spotLabel = originPly > 0 ? ('lance ' + Math.ceil(originPly / 2)) : 'início';
+    showToast('Retornou à linha original (' + spotLabel + ').');
+  }
+
+  function loadImportedPgnDirect(pgnText, perspective) {
+    if (!global.GameReviewer || typeof global.GameReviewer.parsePgn !== 'function') {
+      showToast('Leitor de PGN indisponível.');
+      return;
+    }
+    var parsed = global.GameReviewer.parsePgn(pgnText);
+    if (!parsed || parsed.error) {
+      showToast('Erro ao ler PGN: ' + ((parsed && parsed.error) || 'formato inválido.'));
+      return;
+    }
+
+    if (state.review.active) exitGameReview(false);
+    if (state.learn.active) exitLearnMode(false);
+    if (state.course.active) exitCourseLesson(false);
+    if (state.puzzle.active) exitPuzzleMode(false);
+    if (state.botSetup.open) closeBotMatchSetup(false);
+    closeMatchHud();
+    closeMobileSheets();
+    cancelPendingAnalysis();
+    stopPlayback(false);
+    stopSimpleReplay();
+    clearTimeout(state.botTimer);
+    clearMoveBadgeOnBoard();
+    if (state.mode !== 'study') setGameMode('study');
+
+    var headers = parsed.headers || {};
+    var startFen = headers.FEN || null;
+    state.customStartFen = startFen;
+    state.selectedOpeningId = null;
+    state.history = parsed.moves.map(function (m) {
+      return {
+        from: m.from,
+        to: m.to,
+        san: m.san,
+        sanPT: m.sanPT,
+        promotion: m.promotion || null,
+        flags: m.flags,
+        piece: m.piece,
+        captured: m.captured || null,
+        color: m.color,
+        fenAfter: m.fenAfter
+      };
+    });
+    state.redoStack = [];
+    state.lastDeviation = null;
+
+    var whiteName = headers.White || 'Brancas';
+    var blackName = headers.Black || 'Pretas';
+    var gameLabel = (headers.White || headers.Black) ? (whiteName + ' vs ' + blackName) : 'PGN importado';
+    var activeUser = getActiveUsername().toLowerCase();
+    var userSide = 'w';
+    if (perspective === 'b') userSide = 'b';
+    else if (perspective === 'w') userSide = 'w';
+    else if (blackName.toLowerCase() === activeUser) userSide = 'b';
+    state.userSide = userSide;
+    setOrientation(userSide === 'b' ? 'black' : 'white');
+
+    registerOriginalTimeline({
+      fromReview: false,
+      history: state.history,
+      startFen: startFen,
+      label: gameLabel
+    });
+
+    setRightTab('analysis');
+    loadPositionAtPly(0, false);
+    setCoachCard({
+      status: 'book',
+      badge: 'PGN Carregado • ' + state.history.length + ' meios-lances',
+      title: gameLabel,
+      message: 'Navegue pelos lances da partida original abaixo. A qualquer momento, jogue um lance diferente no tabuleiro para entrar na Linha do Tempo Alternativa — e volte à original exatamente de onde parou.'
+    });
+    showToast('PGN carregado! Jogue qualquer lance diferente para explorar uma linha do tempo alternativa.');
+  }
+
   function exitGameReview(keepBoardPosition) {
     if (state.review.cancelHandle) {
       state.review.cancelHandle.cancel();
@@ -6911,6 +7326,7 @@
     }
     stopReviewAutoPlay();
     stopMateGuide(false);
+    clearTimelineState();
     state.review.activeCategory = null;
     state.review.categoryIdx = 0;
     state.review.active = false;
@@ -7070,6 +7486,13 @@
         });
         state.redoStack = [];
         state.lastDeviation = null;
+
+        registerOriginalTimeline({
+          fromReview: true,
+          history: state.history,
+          startFen: state.customStartFen || null,
+          label: report.whitePlayer + ' vs ' + report.blackPlayer
+        });
 
         // Orienta o tabuleiro para o lado em que o usuário jogou!
         setOrientation(report.userColor === 'b' ? 'black' : 'white');
@@ -7398,6 +7821,11 @@
                   ? '<p class="rcat-diag__text"><strong class="rcat-diag__reason-kicker">Motivo:</strong> ' + escapeHtml(bestWhyStr) + '</p>'
                   : '') +
                 bestGainHtml +
+                '<div class="rcat-diag__branch-row">' +
+                  '<button type="button" class="btn btn--secondary btn--xs rcat-branch-btn" data-branch-ply="' + curEntry.ply + '" data-branch-uci="' + escapeHtml(bestObj.uci || (bestObj.from + bestObj.to)) + '">' +
+                    uiIcon('compass', 12) + ' Explorar ' + escapeHtml(bestObj.sanPT) + ' (Linha Alternativa)' +
+                  '</button>' +
+                '</div>' +
               '</div>'
             : '') +
           refHtml +
@@ -8284,6 +8712,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     updateEvalBar(entry.evalBeforeWhite);
 
     var mvLbl = entry.moveNumber + (entry.color === 'w' ? '. ' : '... ');
@@ -8381,6 +8812,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     updateEvalBar(entry.evalBeforeWhite);
     renderEvalGraph(state.review.report, ply);
 
@@ -8782,7 +9216,12 @@
       showToast('Variação reiniciada do início.');
       return;
     }
+    if (state.timeline && state.timeline.inBranch) {
+      returnToOriginalTimeline();
+      return;
+    }
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.botSetup.open) closeBotMatchSetup(false);
     clearMoveBadgeOnBoard();
     cancelPendingAnalysis();
@@ -8818,6 +9257,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     if (state.openingPracticeMode === 'locked' && state.selectedOpeningId && state.mode === 'study') {
       syncOpeningLockedGuidance();
@@ -9314,6 +9756,7 @@
       return;
     }
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
@@ -9371,6 +9814,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     if (dom.coachCard) dom.coachCard.hidden = true;
     renderRareMoveAdvanceWarning(null);
@@ -9650,6 +10096,7 @@
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     cancelPendingAnalysis();
@@ -9942,6 +10389,7 @@
   function enterCoursePuzzlesView(puzzleId) {
     if (state.course.active) exitCourseLesson(false);
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.botSetup.open) closeBotMatchSetup(false);
     cancelPendingAnalysis();
@@ -10081,6 +10529,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
 
     if (dom.puzzlePlayPanel) dom.puzzlePlayPanel.hidden = false;
     if (dom.courseLessonPanel) dom.courseLessonPanel.hidden = true;
@@ -10862,7 +11313,13 @@
     }
     dom.rtabBtnAnalysis.addEventListener('click', function () { setRightTab('analysis'); });
     dom.rtabBtnMatchups.addEventListener('click', function () { setRightTab('matchups'); });
-    dom.rtabBtnReview.addEventListener('click', function () { setRightTab('review'); });
+    dom.rtabBtnReview.addEventListener('click', function () {
+      if (state.timeline && state.timeline.inBranch && state.timeline.fromReview && state.review.report) {
+        returnToOriginalTimeline();
+        return;
+      }
+      setRightTab('review');
+    });
     dom.rtabBtnBasis.addEventListener('click', function () { setRightTab('basis'); });
 
     // Faixa rápida e cliques no painel de Contra-Aberturas (Ver linha / Treinar vs IA)
@@ -11142,6 +11599,28 @@
       });
     });
 
+    if (dom.btnLoadPastedPgnDirect) {
+      dom.btnLoadPastedPgnDirect.addEventListener('click', function () {
+        var text = (dom.pgnTextarea.value || '').trim();
+        if (!text) {
+          showToast('Cole um PGN antes de clicar em Explorar PGN.');
+          return;
+        }
+        dom.pgnImportBox.hidden = true;
+        loadImportedPgnDirect(text, dom.pgnPerspectiveSelect.value || 'auto');
+      });
+    }
+
+    if (dom.btnAltTimelineReturn) {
+      dom.btnAltTimelineReturn.addEventListener('click', returnToOriginalTimeline);
+    }
+    if (dom.btnMobileAltReturn) {
+      dom.btnMobileAltReturn.addEventListener('click', returnToOriginalTimeline);
+    }
+    if (dom.btnAltTimelineRewind) {
+      dom.btnAltTimelineRewind.addEventListener('click', rewindToBranchOrigin);
+    }
+
     dom.btnLoadSampleGame.addEventListener('click', function () {
       dom.pgnTextarea.value = global.GameReviewer.SAMPLE_REVIEW_PGN;
       dom.pgnImportBox.hidden = true;
@@ -11317,6 +11796,20 @@
           closeReviewCategory();
         } else if (action === 'toggle-view') {
           jumpToReviewCategoryIndex(state.review.categoryIdx || 0, state.review.showingBeforeComparison);
+        }
+        return;
+      }
+
+      var branchBtn = e.target.closest('[data-branch-ply][data-branch-uci]');
+      if (branchBtn) {
+        var bPly = parseInt(branchBtn.getAttribute('data-branch-ply'), 10);
+        var bUci = branchBtn.getAttribute('data-branch-uci');
+        if (!isNaN(bPly) && bPly > 0 && bUci) {
+          var bParts = global.ChessUtils.uciToParts(bUci);
+          if (bParts) {
+            enterAlternativeTimeline(bPly - 1, { wasComparingBefore: !!state.review.showingBeforeComparison });
+            commitMove(bParts, { animate: true });
+          }
         }
         return;
       }
@@ -11792,6 +12285,8 @@
           closeBotMatchSetup(true);
         } else if (state.review.historyDrawerOpen) {
           setReviewHistoryDrawer(false);
+        } else if (state.timeline && state.timeline.inBranch) {
+          returnToOriginalTimeline();
         } else if (state.zenMode) {
           setZenMode(false);
         }
@@ -12139,6 +12634,7 @@
     syncScanButtonsUI();
 
     if (state.review.active) exitGameReview(false);
+    clearTimelineState();
     if (state.learn.active) exitLearnMode(false);
     if (state.course.active) exitCourseLesson(false);
     if (state.puzzle.active) exitPuzzleMode(false);
@@ -12221,6 +12717,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     syncModeButtonsUI();
     updateBotMatchStatusBar();
 
@@ -13225,6 +13724,9 @@
     refreshBoardSquareStates();
     updatePlayerStrips();
     updateMoveHistoryUI();
+    if (state.timeline && state.timeline.inBranch) {
+      syncAltTimelineUI();
+    }
     updateReviewAccuracyThermometer(null);
     syncArrowBiasUI(isPartialOpponentViewActive());
     syncMatchHudUI();
@@ -13272,6 +13774,10 @@
     }
     if (document.body.classList.contains('section-profile')) {
       closeProfileDashboard();
+      return true;
+    }
+    if (state.timeline && state.timeline.inBranch) {
+      returnToOriginalTimeline();
       return true;
     }
     if (state.review && state.review.active) {

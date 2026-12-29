@@ -9346,3 +9346,159 @@ body.zen-mode .board-stage {
   border-color: rgba(228, 188, 99, 0.30) !important;
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.76) !important;
 }
+
+
+/* ==========================================================================
+   LINHA DO TEMPO ALTERNATIVA (RAMIFICAÇÃO LIVRE SOBRE PGN IMPORTADO & REVISÃO)
+   ========================================================================== */
+
+.alt-timeline-bar {
+  width: 100%;
+  max-width: min(calc(var(--board-cap) + 64px), calc(100vh - var(--board-vh-offset) + 60px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, rgba(34, 199, 188, 0.16) 0%, rgba(22, 27, 37, 0.96) 46%, rgba(228, 188, 99, 0.10) 100%);
+  border: 1px solid rgba(34, 199, 188, 0.42);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  flex-wrap: wrap;
+}
+
+.alt-timeline-bar__info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.alt-timeline-bar__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(34, 199, 188, 0.20);
+  border: 1px solid rgba(34, 199, 188, 0.55);
+  color: #8bf5ec;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.alt-timeline-bar__summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e6eef8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.alt-timeline-bar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Destaque sutil na moldura do tabuleiro enquanto em Linha Alternativa */
+body.alt-timeline-active .board-frame {
+  box-shadow:
+    0 0 0 1.5px rgba(34, 199, 188, 0.52),
+    0 18px 46px rgba(0, 0, 0, 0.56);
+}
+
+/* Divisor e destaque dos lances da ramificação no Histórico de Lances */
+.move-branch-divider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 2px 4px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(34, 199, 188, 0.12);
+  border: 1px dashed rgba(34, 199, 188, 0.45);
+  color: #8bf5ec;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.move-cell.is-branch-move {
+  border-left: 2px solid rgba(34, 199, 188, 0.65);
+  background: rgba(34, 199, 188, 0.08);
+  color: #d6faf6;
+}
+
+.move-cell.is-branch-move.is-current {
+  background: rgba(34, 199, 188, 0.24) !important;
+  border-color: rgba(114, 240, 230, 0.72) !important;
+  color: #ffffff !important;
+}
+
+/* Botão "Explorar na Linha Alternativa" dentro do diagnóstico de Revisão */
+.rcat-diag__branch-row {
+  margin-top: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rcat-branch-btn {
+  border-color: rgba(34, 199, 188, 0.42) !important;
+  background: rgba(34, 199, 188, 0.11) !important;
+  color: #9bf7ef !important;
+}
+
+.rcat-branch-btn:hover {
+  background: rgba(34, 199, 188, 0.20) !important;
+  border-color: rgba(114, 240, 230, 0.72) !important;
+  color: #ffffff !important;
+}
+
+/* Barra compacta no celular sem empurrar o tabuleiro para fora da tela */
+@media (max-width: 900px) {
+  .alt-timeline-bar {
+    max-width: 100% !important;
+    padding: 4px 7px !important;
+    gap: 5px !important;
+    border-radius: 9px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .alt-timeline-bar__info {
+    flex: 1 1 auto !important;
+    gap: 5px !important;
+  }
+
+  .alt-timeline-bar__pill {
+    padding: 2px 6px !important;
+    font-size: 9px !important;
+  }
+
+  .alt-timeline-bar__summary {
+    font-size: 10.5px !important;
+  }
+
+  #btnAltTimelineRewind {
+    display: none !important;
+  }
+
+  #btnAltTimelineReturn {
+    font-size: 10px !important;
+    padding: 3px 7px !important;
+    white-space: nowrap !important;
+  }
+
+  body.alt-timeline-active .board-with-eval {
+    --mob-board-size: min(calc(100vw - 58px), calc(100dvh - 356px), 400px);
+  }
+}

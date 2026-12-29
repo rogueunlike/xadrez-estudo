@@ -280,7 +280,8 @@
           </div>
           <div class="pgn-import-actions">
             <button id="btnAnalyzePastedPgn" type="button" class="btn btn--primary btn--sm">Revisar PGN</button>
-            <button id="btnLoadSampleGame" type="button" class="btn btn--ghost btn--sm">Partida exemplo</button>
+            <button id="btnLoadPastedPgnDirect" type="button" class="btn btn--secondary btn--sm" title="Carrega o PGN imediatamente no tabuleiro com suporte a Linha do Tempo Alternativa">Explorar PGN</button>
+            <button id="btnLoadSampleGame" type="button" class="btn btn--ghost btn--sm">Exemplo</button>
           </div>
         </div>
 
@@ -410,9 +411,25 @@
           <p id="mobileLiveMsg" class="mobile-live-banner__msg">Toque em uma peça para ver todos os lances permitidos.</p>
         </div>
         <div class="mobile-live-banner__actions">
+          <button id="btnMobileAltReturn" type="button" class="btn btn--primary btn--xs" hidden>← Original</button>
           <button id="btnMobileLiveUndo" type="button" class="btn btn--secondary btn--xs" hidden>Desfazer</button>
           <button id="btnMobileLiveCorrect" type="button" class="btn btn--gold btn--xs" hidden>Certo</button>
           <button id="btnMobileOpenDetails" type="button" class="mobile-live-banner__more" title="Ver análise completa, histórico e sugestões">Detalhes</button>
+        </div>
+      </div>
+
+      <!-- Barra de Linha do Tempo Alternativa (aparece automaticamente ao divergir de um PGN importado ou Revisão) -->
+      <div id="altTimelineBar" class="alt-timeline-bar" hidden role="region" aria-label="Linha do Tempo Alternativa">
+        <div class="alt-timeline-bar__info">
+          <span class="alt-timeline-bar__pill">
+            <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            <span>Linha Alternativa</span>
+          </span>
+          <span id="altTimelineSummary" class="alt-timeline-bar__summary">Desvio no lance 1</span>
+        </div>
+        <div class="alt-timeline-bar__actions">
+          <button id="btnAltTimelineRewind" type="button" class="btn btn--secondary btn--xs" title="Voltar ao ponto exato onde a linha se dividiu para testar outra ideia">Ponto do desvio</button>
+          <button id="btnAltTimelineReturn" type="button" class="btn btn--primary btn--xs" title="Voltar para a partida original exatamente de onde você parou">← Voltar à original</button>
         </div>
       </div>
 
